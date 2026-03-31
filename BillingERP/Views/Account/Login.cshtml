@@ -1,0 +1,354 @@
+﻿@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - BillingERP</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ===== Base ===== */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f1f5f9;
+        }
+
+        .login-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ===== Left Panel ===== */
+        .left-panel {
+            flex: 1;
+            position: relative;
+            background: linear-gradient(135deg, #0a1931, #185adb, #0a1931);
+            background-size: 400% 400%;
+            animation: gradientMove 10s ease infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            overflow: hidden;
+        }
+
+            .left-panel::after {
+                content: "";
+                position: absolute;
+                width: 200%;
+                height: 200%;
+                background: radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px);
+                background-size: 80px 80px;
+                animation: floatParticles 30s linear infinite;
+                top: -50%;
+                left: -50%;
+            }
+
+        @@keyframes floatParticles {
+            from
+
+        {
+            transform: translate(0, 0) rotate(0deg);
+        }
+
+        to {
+            transform: translate(10%, 10%) rotate(360deg);
+        }
+
+        }
+
+        @@keyframes gradientMove {
+            0%
+
+        {
+            background-position: 0% 50%;
+        }
+
+        50% {
+            background-position: 100% 50%;
+        }
+
+        100% {
+            background-position: 0% 50%;
+        }
+
+        }
+
+        .brand-text {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+            .brand-text h1 {
+                font-size: 3rem;
+                font-weight: 800;
+                margin-bottom: 0.5rem;
+                letter-spacing: 1px;
+            }
+
+            .brand-text p {
+                font-size: 1.1rem;
+                opacity: 0.9;
+            }
+
+        /* ===== Right Panel ===== */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8fafc;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 45px 40px;
+            width: 380px;
+            animation: fadeInUp 1s ease;
+        }
+
+        @@keyframes fadeInUp {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        .login-card h3 {
+            text-align: center;
+            color: #1e3a8a;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            background-color: #f1f5f9;
+            border: 1px solid #d1d5db;
+            padding: 10px 15px;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+            .form-control:focus {
+                border-color: #2563eb;
+                box-shadow: 0 0 0 0.15rem rgba(37,99,235,0.25);
+            }
+
+        /* ===== Password Eye ===== */
+        .password-wrapper {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.3s ease;
+        }
+
+            .toggle-password:hover {
+                color: #2563eb;
+            }
+
+        /* ===== Button ===== */
+        .btn-primary {
+            width: 100%;
+            border-radius: 10px;
+            background: linear-gradient(to right, #3b82f6, #2563eb);
+            border: none;
+            font-weight: 600;
+            padding: 10px;
+            transition: 0.3s;
+        }
+
+            .btn-primary:hover {
+                background: linear-gradient(to right, #2563eb, #1e40af);
+                transform: translateY(-2px);
+            }
+
+        /* ===== Error Message ===== */
+        @@keyframes fadeInDown {
+            from
+
+        {
+            opacity: 0;
+            transform: translateY(-15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        }
+
+        .alert-danger {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+            color: #fff;
+            border: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            padding: 12px 15px;
+            animation: fadeInDown 0.5s ease;
+        }
+
+            .alert-danger i {
+                font-size: 1.2rem;
+            }
+
+        /* ===== Footer ===== */
+        .form-footer {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+            .form-footer a {
+                color: #2563eb;
+                text-decoration: none;
+                font-weight: 600;
+            }
+
+        .social-icons i {
+            font-size: 1.3rem;
+            margin: 0 8px;
+            color: #475569;
+            transition: 0.3s;
+        }
+
+            .social-icons i:hover {
+                color: #1e40af;
+            }
+
+        @@media (max-width: 992px) {
+            .left-panel
+
+        {
+            display: none;
+        }
+
+        .right-panel {
+            flex: 1;
+            background: #f9fafc;
+        }
+
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <div class="brand-text">
+                <h1>BillingERP</h1>
+                <p>Smart Billing & Inventory System</p>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div class="login-card">
+                <h3>Login</h3>
+
+                <!-- 🔹 Error Message Display -->
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div id="errorAlert" class="alert alert-danger d-flex align-items-center" role="alert">
+                        <i class="fa fa-exclamation-circle me-2"></i>
+                        <div>
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <span>@error.ErrorMessage</span>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <form asp-action="Login" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">User Name <span class="text-danger">*</span></label>
+                        <input type="text" name="UserName" class="form-control" required placeholder="Enter username" />
+                    </div>
+
+                    <div class="mb-3 password-wrapper">
+                        <label class="form-label">Password <span class="text-danger">*</span></label>
+                        <div class="position-relative">
+                            <input type="password" name="Password" id="passwordField"
+                                   class="form-control pe-5" required placeholder="Enter password" autofocus />
+                            <i class="fa fa-eye-slash toggle-password" id="togglePassword"></i>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mt-2">Login</button>
+                </form>
+
+                <div class="form-footer">
+                    <p class="text-muted mt-3 mb-2">
+                        Need an account? <a href="#">Sign Up</a>
+                    </p>
+                    <div class="social-icons">
+                        <i class="fab fa-google"></i>
+                        <i class="fab fa-facebook"></i>
+                        <i class="fab fa-twitter"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 👁️ Password Eye Toggle
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordField = document.getElementById('passwordField');
+
+        togglePassword.addEventListener('click', () => {
+            const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordField.setAttribute('type', type);
+            togglePassword.classList.toggle('fa-eye');
+            togglePassword.classList.toggle('fa-eye-slash');
+        });
+
+        // 🔥 Auto-hide alert after few seconds
+        setTimeout(() => {
+            const alertBox = document.getElementById("errorAlert");
+            if (alertBox) {
+                alertBox.style.opacity = "0";
+                alertBox.style.transition = "opacity 0.5s ease";
+                setTimeout(() => alertBox.remove(), 600);
+            }
+        }, 4000);
+    </script>
+</body>
+</html>

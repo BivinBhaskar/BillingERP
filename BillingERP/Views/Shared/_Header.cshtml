@@ -1,0 +1,161 @@
+﻿@using System.Security.Claims;
+@{
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<div class="header">
+
+    <!-- LEFT SECTION -->
+    <div class="header-left-section">
+
+        <div class="header-left">
+            <a href="@Url.Action("Index", "Home")" class="logo">
+                <img class="logoImage" src="" alt="">
+            </a>
+        </div>
+
+        <a id="toggle_btn" href="javascript:void(0);" class="toggle-button">
+            <img src="~/Contents/img/icons/bar-icon.svg" alt="">
+        </a>
+
+        <div class="top-nav-search">
+            <form>
+                <div class="search-box">
+                    <input type="text" class="form-control search-input" placeholder="Search here">
+                    <button type="button" class="search-btn">
+                        <img src="~/Contents/img/icons/search-normal.svg" alt="">
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RIGHT SECTION -->
+    <div class="header-right-section">
+
+        <ul class="nav user-menu">
+            <li class="nav-item dropdown has-arrow user-profile-list">
+                <a href="#" class="dropdown-toggle nav-link user-link" data-bs-toggle="dropdown">
+                    <div class="user-names">
+                        <h5>ADMIN</h5>
+                        <span>Admin</span>
+                    </div>
+                    <span class="user-img position-relative">
+                        <img src="~/Contents/img/user.jpg" alt="Admin" class="rounded-circle" style="width:40px; height:40px;">
+                        <span class="online-status-dot"></span>
+                    </span>
+                </a>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="@Url.Action("Profile", "Account", new { id = userId })">My Profile</a>
+                    <a class="dropdown-item" href="@Url.Action("Password", "Account", new { id = userId })">Change Password</a>
+                    <a class="dropdown-item" href="@Url.Action("Logout", "Account")">Logout</a>
+                </div>
+            </li>
+        </ul>
+
+    </div>
+</div>
+
+
+<!-- CSS -->
+<style>
+
+    /* HEADER BASE */
+    .header {
+        background: #2A4FAC;
+        height: 70px;
+        padding: 0 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #fff;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    /* LEFT SECTION: toggle + search */
+    .header-left-section {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .toggle-button img {
+        width: 26px;
+        filter: brightness(0) invert(1);
+        cursor: pointer;
+    }
+
+    /* SEARCH BAR FIXED */
+    .search-box {
+        background: #ffffff;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        padding: 5px 10px;
+        width: 280px;
+    }
+
+    .search-input {
+        border: none !important;
+        box-shadow: none !important;
+        color: #333 !important;
+        width: 100%;
+    }
+
+        .search-input:focus {
+            outline: none !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+    .search-btn img {
+        width: 18px;
+    }
+
+    .search-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+    }
+
+    /* RIGHT SECTION */
+    .header-right-section {
+        display: flex;
+        align-items: center;
+    }
+
+    /* Online status dot */
+    .online-status-dot {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        width: 12px;
+        height: 12px;
+        background-color: #28a745;
+        border: 2px solid #fff;
+        border-radius: 50%;
+    }
+
+    .user-names h5,
+    .user-names span {
+        color: #fff !important;
+    }
+
+</style>
+
+
+<!-- Sidebar Toggle Script -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggleBtn = document.getElementById("toggle_btn");
+        const body = document.body;
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                body.classList.toggle("mini-sidebar");
+            });
+        }
+    });
+</script>

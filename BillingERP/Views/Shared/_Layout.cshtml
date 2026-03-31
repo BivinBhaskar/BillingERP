@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base href="/erp/" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BillingERP</title>
+
+    <!-- Core Framework CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/BillingERP.styles.css" asp-append-version="true" />
+
+    <!-- UI Libraries -->
+    <link rel="stylesheet" href="~/Contents/css/font-awesome.min.css">
+    <link rel="stylesheet" href="~/Contents/css/all.min.css">
+    <link rel="stylesheet" href="~/Contents/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="~/Contents/css/select2.min.css">
+    <link rel="stylesheet" href="~/Contents/css/jquery-ui.min.css">
+    <link rel="stylesheet" href="~/Contents/css/feather.css">
+
+    <!-- PROJECT MAIN CUSTOM STYLE -->
+    <link rel="stylesheet" href="~/Contents/css/style.css">
+
+    <!-- (Removed jquery-editable-select.css - it does NOT exist and caused 404 error) -->
+</head>
+
+<body>
+    <div class="main-wrapper">
+
+        @Html.Partial("_Header")
+        @Html.Partial("_Sidebar")
+
+        <div class="page-wrapper">
+            <div class="content container-fluid">
+                @RenderBody()
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Optional Plugins -->
+    <script src="~/Contents/js/select2.min.js"></script>
+    <script src="~/Contents/js/jquery-ui.min.js"></script>
+    <script src="~/Contents/js/datatables.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,204 @@
+﻿@model BillingERP.Application.DTOs.ExpenseDto
+
+<div class="container mt-4">
+    <h3 class="mb-4 fw-bold">Edit Expense</h3>
+
+    <form asp-action="Edit" method="post" id="expenseForm">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="ExpenseID" />
+
+        <!-- ⭐ ItemsJson MUST appear only once -->
+        <input type="hidden" asp-for="ItemsJson" id="ItemsJson" />
+
+        <!-- ========== BASIC DETAILS ========== -->
+        <div class="card shadow-sm border-0 mb-4" style="border-radius:12px;">
+            <div class="card-body">
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="fw-semibold mb-1">Vendor</label>
+                        <select asp-for="VendorID"
+                                asp-items="ViewBag.Vendors"
+                                class="form-select form-select-lg"></select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="fw-semibold mb-1">Date</label>
+                        <input asp-for="Date" type="date" class="form-control form-control-lg" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="fw-semibold mb-1">Payment Type</label>
+                        <select asp-for="PaymentType" class="form-select form-select-lg">
+                            <option>Cash</option>
+                            <option>Card</option>
+                            <option>Bank Transfer</option>
+                            <option>UPI</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label class="fw-semibold mb-1">Description</label>
+                        <textarea asp-for="Description" rows="2"
+                                  class="form-control form-control-lg"></textarea>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========== AMOUNT + PAYER NAME ========== -->
+        <div class="card shadow-sm border-0 mb-4" style="border-radius:12px;">
+            <div class="card-body">
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="fw-semibold mb-1">Total Amount</label>
+                        <input asp-for="Amount" type="number" step="0.01"
+                               class="form-control form-control-lg"
+                               placeholder="Auto calculated" readonly />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="fw-semibold mb-1">Payer Name</label>
+                        <input asp-for="PayerName" class="form-control form-control-lg" required />
+                        <span asp-validation-for="PayerName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="fw-semibold mb-1">Payment Status</label>
+                        <select asp-for="PaymentStatus" class="form-select form-select-lg">
+                            <option value="">-- Select Status --</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========== ITEMS TABLE ========== -->
+        <div class="card shadow-sm border-0" style="border-radius:12px;">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h6 class="fw-semibold m-0">Purchased Items</h6>
+                <button id="addRowBtn" type="button" class="btn btn-sm btn-outline-primary">+ Add Item</button>
+            </div>
+
+            <div class="card-body p-0">
+                <table class="table table-hover table-modern m-0" id="itemsTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>Qty</th>
+                            <th>Purchase</th>
+                            <th>Retail</th>
+                            <th>Tax</th>
+                            <th>Discount</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var it in (Model.Items ?? new List<BillingERP.Application.DTOs.StockDto>()))
+                        {
+                            <tr>
+                                
+                                <td>
+                                    <input type="hidden" class="stockID" value="@it.StockID" />
+                                    <input class="form-control productName" value="@it.ProductName" />
+                                </td>
+
+                                <td>
+                                    <select class="form-select size">
+                                        @foreach (var s in Enum.GetValues(typeof(BillingERP.Domain.Enums.ProductSize)))
+                                        {
+                                            <option value="@s" selected="@(s.Equals(it.Size) ? "selected" : null)">
+                                                @s
+                                            </option>
+                                        }
+                                    </select>
+                                </td>
+
+                                <td><input class="form-control qty" type="number" value="@it.Quantity" /></td>
+
+                                <td><input class="form-control purchasePrice" type="number" value="@it.PurchasePrice" /></td>
+                                <td><input class="form-control retailPrice" type="number" value="@it.RetailPrice" /></td>
+                                <td><input class="form-control tax" type="number" value="@it.Tax" /></td>
+                                <td><input class="form-control discount" type="number" value="@it.Discount" /></td>
+
+                                <td class="totalCell fw-bold text-end">₹ @it.Total</td>
+                                <td><button type="button" class="btn btn-danger btn-sm removeRow">X</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary px-5 py-2">Update Expense</button>
+            <a asp-action="Index" class="btn btn-outline-secondary ms-3 px-5 py-2">Cancel</a>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+
+        function toNum(v) { return parseFloat(v) || 0; }
+
+        function recalc(row) {
+            const qty = toNum(row.querySelector(".qty").value);
+            const purchase = toNum(row.querySelector(".purchasePrice").value);
+            const tax = toNum(row.querySelector(".tax").value);
+            const discount = toNum(row.querySelector(".discount").value);
+
+            const total = (qty * purchase) + tax - discount;
+            row.querySelector(".totalCell").textContent = "₹ " + total.toFixed(2);
+
+            rebuildAmount();
+        }
+
+        function rebuildAmount() {
+            let sum = 0;
+            document.querySelectorAll("#itemsTable tbody tr").forEach(r => {
+                sum += toNum(r.querySelector(".totalCell").textContent.replace("₹", ""));
+            });
+            document.querySelector("input[name='Amount']").value = sum.toFixed(2);
+        }
+
+        document.getElementById("itemsTable").addEventListener("input", e => {
+            const row = e.target.closest("tr");
+            recalc(row);
+        });
+
+        document.getElementById("expenseForm").addEventListener("submit", () => {
+            const rows = document.querySelectorAll("#itemsTable tbody tr");
+            const arr = [];
+
+            rows.forEach(r => {
+                       arr.push({
+            stockID: toNum(r.querySelector(".stockID").value),
+            productName: r.querySelector(".productName").value,
+            size: r.querySelector(".size")?.value || "Unknown",
+            quantity: toNum(r.querySelector(".qty").value),
+            purchasePrice: toNum(r.querySelector(".purchasePrice").value),
+            retailPrice: toNum(r.querySelector(".retailPrice").value),
+            tax: toNum(r.querySelector(".tax").value),
+            discount: toNum(r.querySelector(".discount").value),
+            total: toNum(r.querySelector(".totalCell").textContent.replace("₹",""))
+            });
+
+            });
+
+            document.getElementById("ItemsJson").value = JSON.stringify(arr);
+            console.log("FINAL ItemsJson:", document.getElementById("ItemsJson").value);
+        });
+
+    </script>
+}

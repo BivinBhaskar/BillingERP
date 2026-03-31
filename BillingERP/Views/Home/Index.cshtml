@@ -1,0 +1,183 @@
+﻿@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-wrapper">
+    <div class="content">
+        <div class="row">
+            <div class="col-sm-8 col-5">
+                <h4 class="page-title">Billing Dashboard</h4>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row">
+            <div class="col-md-3 col-sm-6">
+                <div class="card dash-widget">
+                    <div class="card-body">
+                        <span class="dash-widget-icon"><i class="fa fa-money-bill-wave"></i></span>
+                        <div class="dash-widget-info">
+                            <h3>$45,000</h3>
+                            <span>Total Revenue</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="card dash-widget">
+                    <div class="card-body">
+                        <span class="dash-widget-icon bg-danger"><i class="fa fa-file-invoice"></i></span>
+                        <div class="dash-widget-info">
+                            <h3>8</h3>
+                            <span>Pending Invoices</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="card dash-widget">
+                    <div class="card-body">
+                        <span class="dash-widget-icon bg-success"><i class="fa fa-check-circle"></i></span>
+                        <div class="dash-widget-info">
+                            <h3>120</h3>
+                            <span>Paid Invoices</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="card dash-widget">
+                    <div class="card-body">
+                        <span class="dash-widget-icon bg-info"><i class="fa fa-users"></i></span>
+                        <div class="dash-widget-info">
+                            <h3>35</h3>
+                            <span>Clients</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revenue vs Expense Chart -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title">Revenue vs Expenses</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="revenueChart" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Payments -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title">Upcoming Due Payments</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Client A
+                                <span class="badge badge-danger badge-pill">$500 due Oct 15</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Client B
+                                <span class="badge badge-warning badge-pill">$1200 due Oct 17</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Client C
+                                <span class="badge badge-success badge-pill">Paid</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Invoices Table -->
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-table">
+                    <div class="card-header">
+                        <h5 class="card-title">Recent Invoices</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice #</th>
+                                        <th>Client</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Due Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>#INV-1001</td>
+                                        <td>Client A</td>
+                                        <td>$500</td>
+                                        <td><span class="badge badge-warning">Pending</span></td>
+                                        <td>Oct 15</td>
+                                    </tr>
+                                    <tr>
+                                        <td>#INV-1000</td>
+                                        <td>Client B</td>
+                                        <td>$1200</td>
+                                        <td><span class="badge badge-success">Paid</span></td>
+                                        <td>Oct 01</td>
+                                    </tr>
+                                    <tr>
+                                        <td>#INV-0999</td>
+                                        <td>Client C</td>
+                                        <td>$750</td>
+                                        <td><span class="badge badge-danger">Overdue</span></td>
+                                        <td>Sep 25</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['May', 'June', 'July', 'August', 'September', 'October'],
+            datasets: [
+                {
+                    label: 'Revenue',
+                    data: [4000, 5000, 6000, 5500, 7000, 8000],
+                    borderColor: 'green',
+                    fill: false
+                },
+                {
+                    label: 'Expenses',
+                    data: [2000, 2500, 3000, 2800, 3200, 3500],
+                    borderColor: 'red',
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+</script>

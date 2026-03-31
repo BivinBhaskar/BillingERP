@@ -1,0 +1,200 @@
+﻿@model BillingERP.Application.DTOs.ProductDto
+
+@{
+    ViewBag.Title = "Edit Product";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark mb-0">
+            <i class="fa-solid fa-box-open text-primary me-2"></i>Edit Product
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill shadow-sm px-4">
+            <i class="fa fa-arrow-left me-2"></i>Back to List
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-lg rounded-4">
+        <div class="card-header bg-dark text-white rounded-top-4">
+            <h5 class="mb-0 fw-semibold">
+                <i class="fa fa-pen-to-square me-2"></i>Product Details
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-action="Edit" method="post" class="needs-validation" novalidate>
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ProductID" />
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label fw-semibold">Product Name</label>
+                        <input asp-for="Name" class="form-control form-control-lg" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Category" class="form-label fw-semibold">Category</label>
+                        <select asp-for="Category" asp-items="ViewBag.Categories" class="form-select form-select-lg"></select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Gender" class="form-label fw-semibold">Gender</label>
+                        <select asp-for="Gender" asp-items="ViewBag.Genders" class="form-select form-select-lg"></select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Color" class="form-label fw-semibold">Color</label>
+                        <input asp-for="Color" class="form-control form-control-lg" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SKU" class="form-label fw-semibold">SKU</label>
+                        <input asp-for="SKU" class="form-control form-control-lg" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Brand" class="form-label fw-semibold">Brand</label>
+                        <input asp-for="Brand" class="form-control form-control-lg" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label fw-semibold">Price</label>
+                        <input asp-for="Price" type="number" step="0.01" class="form-control form-control-lg" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PurchasePrice" class="form-label fw-semibold">Purchase Price</label>
+                        <input asp-for="PurchasePrice" type="number" step="0.01" class="form-control form-control-lg" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ReorderLevel" class="form-label fw-semibold">Reorder Level</label>
+                        <input asp-for="ReorderLevel" type="number" class="form-control form-control-lg" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label fw-semibold">Status</label>
+                        <select asp-for="Status" asp-items="ViewBag.Statuses" class="form-select form-select-lg"></select>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                        <textarea asp-for="Description" rows="3" class="form-control form-control-lg"></textarea>
+                    </div>
+                </div>
+
+                <!-- VARIANTS -->
+                <div class="mt-5">
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5 class="fw-bold">Product Variants</h5>
+                        <button type="button" class="btn btn-success" id="addVariantBtn">Add Variant</button>
+                    </div>
+
+                    <div id="variantsContainer"></div>
+                </div>
+
+                <div class="mt-5 d-flex justify-content-end gap-3">
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 shadow-sm">
+                        <i class="fa fa-save me-2"></i>Update Product
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        let variantIndex = 0;
+
+                const sizes = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                    ((IEnumerable<SelectListItem>)ViewBag.Sizes)
+                            .Select(x => new { value = x.Value, text = x.Text })
+            ));
+
+
+    const existingVariants = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Variants ?? new List<BillingERP.Application.DTOs.ProductVariantDto>()));
+
+        function normalizeSize(size) {
+            return size.startsWith("_") ? size.substring(1) : size;
+        }
+
+        function denormalizeSize(size) {
+            return isNaN(size) ? size : "_" + size;
+        }
+                         function addVariant(size = "", qty = "") {
+            const container = document.getElementById('variantsContainer');
+
+            let sizeText = size;
+
+            // Convert numeric enum (1,2,3,4) → S,M,L,XL
+            if (!isNaN(size)) {
+                const index = parseInt(size) - 1;
+                if (sizes[index]) {
+                    sizeText = sizes[index].value;
+                }
+            }
+
+            const html = `
+                <div class="border p-3 mb-3" data-index="${variantIndex}">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label>Size</label>
+                            <select name="Variants[${variantIndex}].Size" class="form-select" required>
+                                <option value="">-- Select Size --</option>
+                                ${sizes.map(s => {
+                                    const selected =
+                                        s.value == sizeText ||
+                                        s.text == sizeText ||
+                                        s.value.replace("_", "") == sizeText
+                                            ? "selected"
+                                            : "";
+                                    return `<option value="${s.value}" ${selected}>${s.text}</option>`;
+                                }).join("")}
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label>Quantity</label>
+                            <input type="number" name="Variants[${variantIndex}].Quantity"
+                                   value="${qty}" class="form-control" min="0" required />
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="button" class="btn btn-danger w-100"
+                                    onclick="removeVariant(${variantIndex})">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', html);
+            variantIndex++;
+        }
+
+
+
+
+
+        function removeVariant(index) {
+            const row = document.querySelector(`[data-index="${index}"]`);
+            if (row) row.remove();
+        }
+
+        document.getElementById('addVariantBtn').addEventListener('click', () => addVariant());
+
+        // Load existing variants
+                window.addEventListener('DOMContentLoaded', () => {
+            if (existingVariants.length > 0) {
+                existingVariants.forEach(v => {
+                    addVariant(v.Size, v.Quantity);
+                });
+            } else {
+                addVariant();
+            }
+        });
+
+    </script>
+}

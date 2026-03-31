@@ -1,0 +1,199 @@
+﻿@using BillingERP.Application.DTOs
+@model List<JournalLineDto>
+
+@{
+    ViewData["Title"] = "Ledger";
+
+    var from = ViewBag.From as DateTime?;
+    var to = ViewBag.To as DateTime?;
+
+    var runningBalances = ViewBag.RunningBalances as Dictionary<long, decimal>
+                          ?? new Dictionary<long, decimal>();
+
+    decimal totalDebit = Model?.Sum(x => x.Debit) ?? 0m;
+    decimal totalCredit = Model?.Sum(x => x.Credit) ?? 0m;
+}
+
+<div class="container-fluid px-4 mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold mb-0">
+            📒 Ledger — @ViewBag.AccountCode
+            <span class="text-muted fw-normal">(@ViewBag.AccountName)</span>
+        </h3>
+
+        <span class="text-muted fw-semibold">
+            @(from?.ToString("dd MMM yyyy") ?? "Beginning")
+            –
+            @(to?.ToString("dd MMM yyyy") ?? "Today")
+        </span>
+    </div>
+
+    <!-- Filter -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                @{
+                    int selectedId = ViewBag.SelectedAccountId ?? 1;
+                }
+                <!-- Account selector -->
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Account</label>
+                    <select class="form-select" name="id" onchange="this.form.submit()">
+                        @foreach (var acc in (List<AccountDto>)ViewBag.Accounts)
+                        {
+                            <option value="@acc.AccountID"
+                                    selected="@(acc.AccountID == (int)ViewBag.SelectedAccountId)">
+                                @acc.AccountCode - @acc.Name
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">From</label>
+                    <input type="date"
+                           name="from"
+                           class="form-control"
+                           value="@(from?.ToString("yyyy-MM-dd"))" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">To</label>
+                    <input type="date"
+                           name="to"
+                           class="form-control"
+                           value="@(to?.ToString("yyyy-MM-dd"))" />
+                </div>
+
+                <div class="col-md-2">
+                    <button class="btn btn-primary px-4 fw-semibold">
+                        Filter
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Ledger Table -->
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="table-responsive" style="max-height:70vh; overflow-y:auto;">
+            <table class="table table-hover align-middle mb-0 ledger-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Voucher</th>
+                        <th>Narration</th>
+                        <th class="text-end">Debit (₹)</th>
+                        <th class="text-end">Credit (₹)</th>
+                        <th class="text-end">Balance (₹)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                No ledger entries found for the selected period.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var l in Model)
+                        {
+                            var balance = runningBalances.TryGetValue(l.JournalLineID, out var b)
+                            ? b
+                            : 0m;
+
+                            <tr>
+                                <td>@l.PostingDate.ToString("dd-MMM-yyyy")</td>
+
+                                <td class="fw-semibold">
+                                    @l.VoucherNo
+                                </td>
+
+                                <td>
+                                    @l.Narration
+                                </td>
+
+                                <td class="text-end text-success fw-semibold">
+                                    @(l.Debit > 0 ? l.Debit.ToString("N2") : "")
+                                </td>
+
+                                <td class="text-end text-danger fw-semibold">
+                                    @(l.Credit > 0 ? l.Credit.ToString("N2") : "")
+                                </td>
+
+                                <td class="text-end fw-bold @(balance < 0 ? "text-danger" : "text-success")">
+                                    ₹ @balance.ToString("N2")
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+
+                @if (Model != null && Model.Any())
+                {
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="3" class="text-end">TOTAL</td>
+                            <td class="text-end text-success">
+                                ₹ @totalDebit.ToString("N2")
+                            </td>
+                            <td class="text-end text-danger">
+                                ₹ @totalCredit.ToString("N2")
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Styling -->
+<style>
+    .ledger-table thead th {
+        position: sticky;
+        top: 0;
+        background: #0f172a !important;
+        color: #fff !important;
+        text-transform: uppercase;
+        font-size: .75rem;
+        letter-spacing: .5px;
+        padding: 12px;
+        z-index: 10;
+        border-bottom: 2px solid #020617;
+    }
+
+    .ledger-table tbody tr:nth-child(even) {
+        background-color: #f8fafc;
+    }
+
+    .ledger-table tbody tr:hover {
+        background-color: #e0e7ff;
+    }
+
+    .ledger-table td {
+        padding: 12px;
+        font-size: .9rem;
+        color: #111827;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .ledger-table tfoot td {
+        background: #f1f5f9;
+        border-top: 2px solid #cbd5f5;
+    }
+
+    .card {
+        border-radius: 16px;
+    }
+</style>

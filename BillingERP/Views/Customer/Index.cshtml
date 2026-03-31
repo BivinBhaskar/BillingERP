@@ -1,0 +1,231 @@
+﻿@model IEnumerable<BillingERP.Application.DTOs.CustomerDto>
+
+@{
+    ViewBag.Title = "Customers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-4 mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0 text-dark">
+            <i class="fa-solid fa-users text-primary me-2"></i> Customer Management
+        </h2>
+        <a asp-action="Create" class="btn btn-primary btn-lg shadow-sm rounded-pill px-4">
+            <i class="fa fa-plus me-2"></i> Add Customer
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <!-- Sort Dropdown -->
+                <div class="d-flex align-items-center gap-2">
+                    <label for="sortSelect" class="fw-semibold text-secondary mb-0">Sort by:</label>
+                    <select id="sortSelect" class="form-select form-select-sm rounded-pill px-3" style="min-width:180px;">
+                        <option value="name">Name (A–Z)</option>
+                        <option value="amount">Amount Spent (High → Low)</option>
+                    </select>
+                </div>
+
+                <!-- Search -->
+                <div class="input-group input-group-sm rounded-pill shadow-sm ms-auto" style="max-width:280px; overflow:hidden;">
+                    <span class="input-group-text bg-primary text-white border-0">
+                        <i class="fa fa-search"></i>
+                    </span>
+                    <input type="text" id="searchBox" class="form-control border-0" placeholder="Search customers...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+            <div class="table-responsive" style="overflow-x: auto; white-space: nowrap;">
+                <table id="customerTable" class="table table-striped table-hover align-middle mb-0">
+                    <thead class="bg-dark text-white text-center">
+                        <tr>
+                            <th style="width:50px;">#</th>
+                            <th><i class="fa fa-user me-1"></i> Name</th>
+                            <th><i class="fa fa-phone me-1"></i> Phone</th>
+                            <th><i class="fa fa-envelope me-1"></i> Email</th>
+                            <th><i class="fa fa-map-marker-alt me-1"></i> Address</th>
+                            <th><i class="fa fa-rupee-sign me-1"></i> Amount Spent</th>
+                            <th><i class="fa fa-cogs me-1"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int i = 1;
+                            foreach (var c in Model)
+                            {
+                                <tr class="text-center">
+                                    <td class="fw-bold text-muted">@i</td>
+                                    <td class="text-start">
+                                        <a href="javascript:void(0);" class="fw-semibold text-primary text-decoration-none customer-detail-link" data-customerid="@c.CustomerId">
+                                            @c.CustomerName
+                                        </a>
+                                    </td>
+                                    <td>@c.Phone</td>
+                                    <td>@c.Email</td>
+                                    <td>@c.Address</td>
+                                    <td data-amount="@c.AmountSpent" class="fw-semibold text-success">₹@c.AmountSpent.ToString("N2")</td>
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a asp-action="Edit" asp-route-id="@c.CustomerId" class="btn btn-outline-warning btn-sm rounded-circle">
+                                                <i class="fa fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger btn-sm rounded-circle"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal"
+                                                    data-customerid="@c.CustomerId"
+                                                    data-customername="@c.CustomerName">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                i++;
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-light border text-center rounded-4 shadow-sm py-4 mt-3">
+            <i class="fa fa-info-circle text-secondary fs-4 me-2"></i>
+            No customers found. <a asp-action="Create" class="fw-semibold text-primary">Add a new customer</a>.
+        </div>
+    }
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 shadow-lg border-0">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-semibold"><i class="fa fa-trash me-2"></i> Delete Customer</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center fs-6">
+                Are you sure you want to delete <strong id="customerName"></strong>?
+            </div>
+            <div class="modal-footer justify-content-center">
+                <form id="deleteForm" method="post">
+                    <input type="hidden" name="CustomerId" id="customerId" />
+                    <button type="submit" class="btn btn-danger px-4 rounded-pill">
+                        <i class="fa fa-trash me-2"></i> Delete
+                    </button>
+                </form>
+                <button type="button" class="btn btn-outline-secondary px-4 rounded-pill" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 shadow-lg border-0">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title fw-semibold"><i class="fa fa-user-circle me-2"></i> Customer Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailsModalBody">
+                <div class="text-center py-5 text-muted">
+                    <div class="spinner-border text-secondary"></div>
+                    <p class="mt-3">Loading...</p>
+                </div>
+            </div>
+            <div class="modal-footer" id="detailsModalFooter"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Search
+        document.getElementById('searchBox').addEventListener('keyup', function () {
+            const value = this.value.toLowerCase();
+            document.querySelectorAll('#customerTable tbody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(value) ? '' : 'none';
+            });
+        });
+
+        // Sort
+        document.getElementById('sortSelect').addEventListener('change', function () {
+            const rows = Array.from(document.querySelectorAll('#customerTable tbody tr'));
+            const sortType = this.value;
+            const tbody = document.querySelector('#customerTable tbody');
+
+            rows.sort((a, b) => {
+                if (sortType === 'name') {
+                    const aName = a.cells[1].textContent.trim().toLowerCase();
+                    const bName = b.cells[1].textContent.trim().toLowerCase();
+                    return aName.localeCompare(bName);
+                }
+                if (sortType === 'amount') {
+                    return parseFloat(b.cells[5].dataset.amount) - parseFloat(a.cells[5].dataset.amount);
+                }
+            });
+
+            tbody.innerHTML = '';
+            let i = 1;
+            rows.forEach(row => {
+                row.cells[0].textContent = i++;
+                tbody.appendChild(row);
+            });
+        });
+
+        // Delete Modal
+        const deleteModal = document.getElementById('deleteModal');
+        deleteModal.addEventListener('show.bs.modal', e => {
+            const btn = e.relatedTarget;
+            document.getElementById('customerId').value = btn.getAttribute('data-customerid');
+            document.getElementById('customerName').textContent = btn.getAttribute('data-customername');
+            document.getElementById('deleteForm').action = '/Customer/DeleteConfirmed';
+        });
+
+        // Details Modal
+        document.querySelectorAll('.customer-detail-link').forEach(link => {
+            link.addEventListener('click', function () {
+                const customerId = this.getAttribute('data-customerid');
+                const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+                modal.show();
+
+                const modalBody = document.getElementById('detailsModalBody');
+                const modalFooter = document.getElementById('detailsModalFooter');
+
+                const row = this.closest('tr');
+                const phone = row.cells[2].textContent;
+                const email = row.cells[3].textContent;
+                const address = row.cells[4].textContent;
+                const amount = row.cells[5].textContent;
+
+                modalBody.innerHTML = `
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Name:</dt><dd class="col-sm-8">${this.textContent}</dd>
+                        <dt class="col-sm-4">Phone:</dt><dd class="col-sm-8">${phone}</dd>
+                        <dt class="col-sm-4">Email:</dt><dd class="col-sm-8">${email}</dd>
+                        <dt class="col-sm-4">Address:</dt><dd class="col-sm-8">${address}</dd>
+                        <dt class="col-sm-4">Amount Spent:</dt><dd class="col-sm-8">${amount}</dd>
+                    </dl>`;
+
+                modalFooter.innerHTML = `
+                    <a href="/Customer/Edit/${customerId}" class="btn btn-dark rounded-pill px-4">
+                        <i class="fa fa-edit me-2"></i> Edit
+                    </a>
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                        Close
+                    </button>`;
+            });
+        });
+    </script>
+}

@@ -1,0 +1,400 @@
+﻿@{
+    var pageUrl = Context.Request.Path.ToString().ToLower();
+}
+
+<!-- Sidebar Toggle Button -->
+<a href="#" id="toggle_btn" class="toggle-sidebar-btn">
+    <i class="fa fa-bars"></i>
+</a>
+
+<!-- Sidebar -->
+<aside class="modern-sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="brand-logo">
+            <i class="fa fa-receipt me-2"></i>
+            <span class="brand-text">BillingERP</span>
+        </div>
+    </div>
+
+    <div class="sidebar-content">
+        <ul class="sidebar-menu">
+
+            <li class="menu-title active-menu-title">Main Menu</li>
+
+            <!-- Dashboard -->
+            <li class="@(pageUrl.Contains("/dashboard") ? "active" : "")">
+                <a href="@Url.Action("Index", "Dashboard")">
+                    <i class="fa fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Customers -->
+            <li class="@(pageUrl.Contains("/customer") ? "active" : "")">
+                <a href="@Url.Action("Index", "Customer")">
+                    <i class="fa fa-user-group"></i>
+                    <span>Customers</span>
+                </a>
+            </li>
+
+            <!-- ✅ PRODUCTS SUBMENU -->
+            <li class="submenu @(pageUrl.Contains("/product") || pageUrl.Contains("/productconversion") ? "active open" : "")">
+                <a href="#" class="submenu-toggle">
+                    <i class="fa fa-shopping-bag"></i>
+                    <span>Products</span>
+                    <i class="fa fa-chevron-down submenu-arrow"></i>
+                </a>
+
+                <ul class="submenu-items"
+                    style="display:@(pageUrl.Contains("/product") || pageUrl.Contains("/productconversion") ? "block" : "none");">
+
+                    <li class="@(pageUrl.Contains("/product/index") ? "active" : "")">
+                        <a href="@Url.Action("Index", "Product")">
+                            <i class="fa fa-list me-1"></i> Product List
+                        </a>
+                    </li>
+
+                    <li class="@(pageUrl.Contains("/product/create") ? "active" : "")">
+                        <a href="@Url.Action("Create", "Product")">
+                            <i class="fa fa-plus me-1"></i> Add Product
+                        </a>
+                    </li>
+
+                    <li class="@(pageUrl.Contains("/productconversion") ? "active" : "")">
+                        <a href="@Url.Action("Create", "ProductConversion")">
+                            <i class="fa fa-retweet me-1"></i> Product Conversion
+                        </a>
+                    </li>
+
+                </ul>
+            </li>
+
+            <!-- Vendors -->
+            <li class="@(pageUrl.Contains("/vendor") ? "active" : "")">
+                <a href="@Url.Action("Index", "Vendor")">
+                    <i class="fa fa-users"></i>
+                    <span>Vendors</span>
+                </a>
+            </li>
+
+            <!-- Orders -->
+            <li class="@(pageUrl.Contains("/order") ? "active" : "")">
+                <a href="@Url.Action("Index", "Order")">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>Orders</span>
+                </a>
+            </li>
+
+            <!-- Sales -->
+            <li class="@(pageUrl.Contains("/sales") ? "active" : "")">
+                <a href="@Url.Action("Index", "Sales")">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>Sales</span>
+                </a>
+            </li>
+
+            <!-- ✅ EXPENSE SUBMENU -->
+            <li class="submenu @(pageUrl.Contains("/expense") ? "active open" : "")">
+                <a href="#" class="submenu-toggle">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>Expense</span>
+                    <i class="fa fa-chevron-down submenu-arrow"></i>
+                </a>
+
+                <ul class="submenu-items"
+                    style="display:@(pageUrl.Contains("/expense") ? "block" : "none");">
+
+                    <li class="@(pageUrl.Contains("/expense/index") ? "active" : "")">
+                        <a href="@Url.Action("Index", "Expense")">
+                            <i class="fa fa-list me-1"></i> Expense List
+                        </a>
+                    </li>
+
+                    <li class="@(pageUrl.Contains("/expense/create") ? "active" : "")">
+                        <a href="@Url.Action("Create", "Expense")">
+                            <i class="fa fa-plus me-1"></i> Add Purchase
+                        </a>
+                    </li>
+
+                    <li class="@(pageUrl.Contains("/expense/createexpense") ? "active" : "")">
+                        <a href="@Url.Action("CreateExpense", "Expense")">
+                            <i class="fa fa-retweet me-1"></i> Add Expense
+                        </a>
+                    </li>
+
+                </ul>
+            </li>
+
+            <!-- Payments -->
+            <li class="@(pageUrl.Contains("/payment") ? "active" : "")">
+                <a href="@Url.Action("Index", "Payment")">
+                    <i class="fa fa-credit-card"></i>
+                    <span>Payments</span>
+                </a>
+            </li>
+
+            <!-- Reports -->
+            <li class="submenu @(pageUrl.Contains("/report") || pageUrl.Contains("/trialbalance") || pageUrl.Contains("/daybook") || pageUrl.Contains("/ledger") ? "active open" : "")">
+                <a href="#" class="submenu-toggle">
+                    <i class="fa fa-chart-pie"></i>
+                    <span>Reports</span>
+                    <i class="fa fa-chevron-down submenu-arrow"></i>
+                </a>
+
+                <ul class="submenu-items"
+                    style="display:@(pageUrl.Contains("/trialbalance") || pageUrl.Contains("/daybook") || pageUrl.Contains("/ledger") ? "block" : "none");">
+
+                    <li class="@(pageUrl.Contains("trialbalance") ? "active" : "")">
+                        <a href="@Url.Action("TrialBalance", "Report")">
+                            <i class="fa fa-circle-dot me-1"></i> Trial Balance
+                        </a>
+                    </li>
+
+                    <li class="@(pageUrl.Contains("daybook") ? "active" : "")">
+                        <a href="@Url.Action("DayBook", "Report")">
+                            <i class="fa fa-book me-1"></i> Day Book
+                        </a>
+                    </li>
+
+                    <li class="@(pageUrl.Contains("ledger") ? "active" : "")">
+                        <a href="@Url.Action("Ledger", "Report"/* , new { id = 1 } */)">
+                            <i class="fa fa-file-invoice me-1"></i> Ledger
+                        </a>
+                    </li>
+
+                </ul>
+            </li>
+
+            <!-- Settings (Admin Only) -->
+            @if (User.IsInRole("Admin"))
+            {
+                <li class="submenu @(pageUrl.Contains("/account") ? "active open" : "")">
+                    <a href="#" class="submenu-toggle">
+                        <i class="fa fa-gear"></i>
+                        <span>Settings</span>
+                        <i class="fa fa-chevron-right submenu-arrow"></i>
+                    </a>
+
+                    <ul class="submenu-items"
+                        style="display:@(pageUrl.Contains("/account") ? "block" : "none");">
+                        <li class="@(pageUrl.Contains("/account/index") ? "active" : "")">
+                            <a href="@Url.Action("Index", "Account")">
+                                <i class="fa fa-user-gear me-1"></i> User
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            }
+
+        </ul>
+    </div>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+        <a href="@Url.Action("Logout", "Account")" class="logout-link">
+            <i class="fa fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+
+<!-- Styles (you can move to site.css) -->
+<style>
+    .modern-sidebar {
+        width: 250px;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        background: linear-gradient(180deg, #2563eb, #1e3a8a);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        z-index: 999;
+    }
+
+    .sidebar-content {
+        flex: 1;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #93c5fd rgba(255,255,255,0.1);
+    }
+
+    .sidebar-header {
+        padding: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .brand-logo {
+        font-size: 1.2rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+        .brand-logo i {
+            color: #93c5fd;
+        }
+
+    .sidebar-menu {
+        list-style: none;
+        margin: 0;
+        padding: 10px 0;
+    }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 18px;
+            color: #e2e8f0;
+            text-decoration: none;
+            border-left: 4px solid transparent;
+            transition: all 0.25s ease;
+        }
+
+            .sidebar-menu li a i {
+                width: 24px;
+                text-align: center;
+                margin-right: 12px;
+            }
+
+            .sidebar-menu li a:hover {
+                background: rgba(255,255,255,0.12);
+                border-left: 4px solid #fbbf24;
+                color: #ffffff;
+            }
+
+
+        .sidebar-menu li.active > a {
+            background: transparent; /* ✅ removes white box */
+            border-left: 4px solid #22c55e; /* keeps active indicator */
+            color: #ffffff;
+        }
+
+
+    /* Submenu styling */
+    /* ✅ Active submenu item (NO white background) */
+    .submenu .submenu-items li.active > a {
+        background: rgba(255,255,255,0.08); /* soft highlight */
+        border-left: 3px solid #60a5fa; /* blue indicator */
+        color: #ffffff;
+    }
+
+
+    .submenu.open .submenu-items {
+        display: block;
+        animation: slideDown 0.3s ease;
+    }
+
+    .submenu-arrow {
+        margin-left: auto;
+        transition: transform 0.3s ease;
+    }
+
+    .submenu.open .submenu-arrow {
+        transform: rotate(90deg);
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .active-menu-title {
+        background: rgba(255,255,255,0.15);
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .sidebar-footer {
+        padding: 15px 20px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .logout-link {
+        color: #f87171;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+    }
+
+    .toggle-sidebar-btn {
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        font-size: 1.2rem;
+        color: #2563eb;
+        cursor: pointer;
+        z-index: 1001;
+    }
+
+    body.mini-sidebar .modern-sidebar {
+        width: 70px;
+    }
+
+        body.mini-sidebar .modern-sidebar .brand-text,
+        body.mini-sidebar .modern-sidebar .sidebar-menu li a span,
+        body.mini-sidebar .modern-sidebar .menu-title,
+        body.mini-sidebar .modern-sidebar .sidebar-footer span {
+            display: none;
+        }
+
+        body.mini-sidebar .modern-sidebar .sidebar-menu li a {
+            justify-content: center;
+        }
+
+            body.mini-sidebar .modern-sidebar .sidebar-menu li a i {
+                margin: 0;
+            }
+
+    @@media (max-width: 768px) {
+        .modern-sidebar {
+            left: -250px;
+        }
+
+        body.mini-sidebar .modern-sidebar {
+            left: 0;
+        }
+    }
+</style>
+
+<!-- JS (inline so it runs when partial is rendered) -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggleBtn = document.getElementById("toggle_btn");
+        const body = document.body;
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                body.classList.toggle("mini-sidebar");
+            });
+        }
+
+        // Submenu toggle
+        document.querySelectorAll(".submenu-toggle, .submenu > a").forEach(toggle => {
+            toggle.addEventListener("click", function (e) {
+                // allow actual links to navigate; only prevent for '#'
+                if (this.getAttribute('href') === '#') e.preventDefault();
+                const parent = this.closest(".submenu");
+                if (!parent) return;
+                parent.classList.toggle("open");
+                const submenu = parent.querySelector(".submenu-items");
+                if (submenu) submenu.style.display = parent.classList.contains("open") ? "block" : "none";
+            });
+        });
+    });
+</script>

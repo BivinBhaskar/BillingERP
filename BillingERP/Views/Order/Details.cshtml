@@ -1,0 +1,67 @@
+﻿@model BillingERP.Application.DTOs.OrderDto
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h4 class="fw-bold text-primary">
+                <i class="fa fa-file-alt me-2"></i>Order Details - @Model.OrderNo
+            </h4>
+            <hr />
+            <p><strong>Customer:</strong> @Model.Customer.CustomerName</p>
+            <p><strong>Payment Mode:</strong> @Model.PaymentMode</p>
+            <p><strong>Date:</strong> @Model.OrderDate.ToString("dd-MMM-yyyy")</p>
+
+            <table class="table table-bordered mt-3">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>Size</th>
+                        <th>Qty</th>
+                        <th>Rate</th>
+                        <th>Discount</th>
+                        <th>Tax</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@item.Size</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.UnitPrice.ToString("0.00")</td>
+                            <td>@item.Discount.ToString("0.00")</td>
+                            <td>@item.Tax.ToString("0.00")</td>
+                            <td>@item.Total.ToString("0.00")</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+            <h5 class="text-end mt-3">Total: ₹@Model.TotalAmount.ToString("0.00")</h5>
+
+            <div class="text-end mt-4">
+                @if (!Model.IsConverted)
+                {
+                    <form asp-action="GenerateInvoice" method="post" target="_blank">
+                        <input type="hidden" name="orderId" value="@Model.OrderID" />
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa fa-file-invoice"></i> Convert to Order
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-action="Invoice" asp-route-id="@Model.OrderID" class="btn btn-primary" target="_blank">
+                        <i class="fa fa-print"></i> Print Invoice
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

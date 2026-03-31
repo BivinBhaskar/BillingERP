@@ -1,0 +1,35 @@
+﻿<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <link rel="shortcut icon" type="image/x-icon" href="~/Contents/img/Invoby_Fav.png">
+    <title>BSW</title>
+
+    <link rel="stylesheet" type="text/css" href="~/Contents/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Contents/css/feather.css">
+    <link rel="stylesheet" type="text/css" href="~/Contents/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Contents/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Contents/css/style.css">
+
+</head>
+
+<body>
+
+    <div class="main-wrapper">
+        @RenderBody()
+    </div>
+
+    <script src="~/Contents/js/jquery-3.7.1.min.js"></script>
+    <script src="~/Contents/js/bootstrap.bundle.min.js"></script>
+    <script src="~/Contents/js/feather.min.js"></script>
+    <script src="~/Contents/js/app.js"></script>
+
+    @RenderSection("scripts", required: false)
+
+</body>
+
+</html>

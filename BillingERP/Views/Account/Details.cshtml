@@ -1,0 +1,120 @@
+﻿@model BillingERP.Application.DTOs.UserDto
+
+@{
+    ViewBag.Title = "User Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-4 mt-4">
+
+    <!-- 🔹 Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark mb-0">
+            <i class="fa fa-user-circle text-primary me-2"></i> User Details
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill shadow-sm px-4">
+            <i class="fa fa-arrow-left me-2"></i> Back to List
+        </a>
+    </div>
+
+    @if (Model != null)
+    {
+        <!-- 🔹 User Details Card -->
+        <div class="card border-0 shadow-lg rounded-4">
+            <div class="card-header bg-dark bg-gradient text-white rounded-top-4">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="fa fa-id-badge me-2"></i> @Model.UserName
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4">
+
+                    <!-- Email -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-secondary">
+                            <i class="fa fa-envelope text-primary me-1"></i>Email
+                        </label>
+                        <div class="form-control form-control-lg rounded-3 shadow-sm bg-light">
+                            @(!string.IsNullOrEmpty(Model.Email) ? Model.Email : "-")
+                        </div>
+                    </div>
+
+                    <!-- Is Admin -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-secondary">
+                            <i class="fa fa-user-shield text-primary me-1"></i>Role
+                        </label>
+                        <div>
+                            @if (Model.IsAdmin)
+                            {
+                                <span class="badge bg-success rounded-pill px-3 py-2 shadow-sm">Admin</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary rounded-pill px-3 py-2 shadow-sm">User</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Is Active -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-secondary">
+                            <i class="fa fa-toggle-on text-primary me-1"></i>Status
+                        </label>
+                        <div>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success rounded-pill px-3 py-2 shadow-sm">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger rounded-pill px-3 py-2 shadow-sm">Inactive</span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Created Date -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-secondary">
+                            <i class="fa fa-calendar text-primary me-1"></i>Created Date
+                        </label>
+                        <div class="form-control form-control-lg rounded-3 shadow-sm bg-light">
+                            @Model.CreatedDate.ToString("dd-MM-yyyy")
+                        </div>
+                    </div>
+
+                    @* Optional Last Updated *@
+                    @* 
+                    @if (Model.UpdatedDate != null)
+                    {
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-secondary">
+                                <i class="fa fa-clock text-primary me-1"></i>Last Updated
+                            </label>
+                            <div class="form-control form-control-lg rounded-3 shadow-sm bg-light">
+                                @Model.UpdatedDate?.ToString("dd-MM-yyyy HH:mm")
+                            </div>
+                        </div>
+                    }
+                    *@
+
+                </div>
+
+                <!-- 🔹 Footer -->
+               @*  <div class="mt-5 d-flex justify-content-end">
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+                        <i class="fa fa-arrow-left me-2"></i> Back to List
+                    </a>
+                </div> *@
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center shadow-sm rounded-4 py-4 mt-3">
+            <i class="fa fa-exclamation-triangle text-warning me-2"></i>
+            User details not available.
+        </div>
+    }
+</div>

@@ -1,0 +1,438 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- ✅ Core Libraries -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+<div class="container-fluid mt-4">
+    <h2 class="fw-bold mb-4 text-primary d-flex align-items-center">
+        <i class="fa fa-chart-line me-2"></i> Dashboard
+    </h2>
+
+    <!-- ===== SUMMARY CARDS ===== -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card p-3 bg-gradient-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Today's Sales</div>
+                        <div class="metric-value" id="todaySales">₹0.00</div>
+                    </div>
+                    <i class="fa fa-money-bill-trend-up metric-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card p-3 bg-gradient-success text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Today's Orders</div>
+                        <div class="metric-value" id="todayOrders">0</div>
+                    </div>
+                    <i class="fa fa-cart-shopping metric-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card p-3 bg-gradient-warning text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Low Stock Items</div>
+                        <div class="metric-value" id="lowStockCount">0</div>
+                    </div>
+                    <i class="fa fa-box-open metric-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 text-end">
+            <a href="/Sales/Create" class="btn btn-primary w-100 py-3 fw-semibold shadow-sm">
+                <i class="fa fa-bolt me-1"></i> Quick Invoice
+            </a>
+        </div>
+    </div>
+
+    <!-- ===== STOCK & EXPENSE SECTION ===== -->
+    <div class="row g-3 mb-4">
+        <!-- 🔸 Low Stock -->
+        <div class="col-lg-6">
+            <div class="card dashboard-card p-3 border border-danger shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title text-danger fw-bold d-flex align-items-center">
+                        <i class="fa fa-triangle-exclamation me-2 text-danger blink"></i>
+                        Low Stock Alerts
+                    </h5>
+                    <span class="alert-badge" id="alertBadge">0</span>
+                </div>
+                <div id="lowStockList" class="low-stock-list" style="max-height:220px; overflow:auto;"></div>
+            </div>
+        </div>
+
+        <!-- 🔸 Expense vs Sales -->
+        <div class="col-lg-6">
+            <div class="card dashboard-card p-3">
+                <h5 class="card-title">Sales vs Expenses</h5>
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ===== WEEKLY PERFORMANCE ===== -->
+    @*  <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card p-3 bg-gradient-info text-white text-center">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Weekly Sales Growth</div>
+                        <div class="metric-value" id="weeklySales">+12%</div>
+                    </div>
+                    <i class="fa fa-arrow-trend-up metric-icon"></i>
+                </div>
+                <small class="text-light opacity-75">vs last week</small>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card p-3 bg-gradient-success text-white text-center">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Orders Growth</div>
+                        <div class="metric-value" id="weeklyOrders">+8%</div>
+                    </div>
+                    <i class="fa fa-chart-line metric-icon"></i>
+                </div>
+                <small class="text-light opacity-75">vs last week</small>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card p-3 bg-gradient-warning text-white text-center">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Expenses</div>
+                        <div class="metric-value" id="weeklyExpense">-5%</div>
+                    </div>
+                    <i class="fa fa-coins metric-icon"></i>
+                </div>
+                <small class="text-light opacity-75">vs last week</small>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card dashboard-card p-3 bg-gradient-danger text-white text-center">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small">Profit Margin</div>
+                        <div class="metric-value" id="profitMargin">+28%</div>
+                    </div>
+                    <i class="fa fa-sack-dollar metric-icon"></i>
+                </div>
+                <small class="text-light opacity-75">overall margin</small>
+            </div>
+        </div>
+    </div>
+ *@
+
+    <!-- ===== TREND & PRODUCTS ===== -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+            <div class="card dashboard-card p-3">
+                <h5 class="card-title">Monthly Sales Trend</h5>
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card dashboard-card p-3">
+                <h5 class="card-title">Top Products</h5>
+                <div class="chart-container">
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ORDERS & CUSTOMERS ===== -->
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card dashboard-card p-3">
+                <h5 class="card-title mb-2">Recent Orders</h5>
+                <table class="table table-sm align-middle">
+                    <thead class="table-light">
+                        <tr><th>#</th><th>Customer</th><th>Date</th><th>Total</th></tr>
+                    </thead>
+                    <tbody id="recentOrdersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card dashboard-card p-3">
+                <h5 class="card-title">Top Customers</h5>
+                <div class="chart-container">
+                    <canvas id="customerChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(45deg, #2563eb, #1d4ed8);
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(45deg, #10b981, #059669);
+    }
+
+    .bg-gradient-warning {
+        background: linear-gradient(45deg, #f59e0b, #d97706);
+    }
+
+    .blink {
+        animation: blink 1s infinite;
+    }
+
+    @@keyframes blink {
+        0%, 50%, 100% {
+            opacity: 1;
+        }
+
+        25%, 75% {
+            opacity: 0.4;
+        }
+    }
+</style>
+
+<script>
+    const API_BASE = "https://localhost:7293";
+    const apiBase = `${API_BASE}/api/dashboard`;
+
+    let monthlyChart, topProductsChart, expenseChart, customerChart;
+
+    async function loadSummary() {
+        const res = await fetch(`${apiBase}/summary`);
+        const data = await res.json();
+
+        const todaysOrders = data.todaysOrders || [];
+        const lowStock = data.lowStock || [];
+        const topCustomers = data.topCustomers || [];
+        const topProducts = data.topProducts || [];
+        const monthlySales = data.monthlySales || [];
+        const expenses = data.todayExpenses || 0;
+        const totalSales = data.todaysSales || data.todaySales || 0;
+
+        $("#todaySales").text("₹" + totalSales.toFixed(2));
+        $("#todayOrders").text(todaysOrders.length);
+        $("#lowStockCount, #alertBadge").text(lowStock.length);
+
+        renderLowStock(lowStock);
+        renderTopProductsChart(topProducts);
+        renderMonthlySalesChart(monthlySales);
+        renderExpenseChart(totalSales, expenses);
+        renderCustomerChart(topCustomers);
+        renderRecentOrders(todaysOrders);
+    }
+
+        function renderLowStock(items) {
+        const list = $("#lowStockList");
+        list.empty();
+
+        if (!items || !items.length) {
+            list.html('<div class="text-muted text-center">No low stock items 🎉</div>');
+            return;
+        }
+
+        items.forEach(p => {
+            const variants = p.variants || p.Variants || [];
+
+            const totalQty = variants.reduce((sum, v) => {
+                return sum + (v.quantity || v.Quantity || 0);
+            }, 0);
+
+            const color = totalQty < 5 ? "text-danger fw-bold" : "text-warning fw-semibold";
+
+            list.append(`
+                <div class="low-stock-item">
+                    <span>${p.name || p.productName || "—"}</span>
+                    <span class="${color}">${totalQty}</span>
+                </div>
+            `);
+        });
+    }
+
+
+    function renderTopProductsChart(products) {
+        const ctx = document.getElementById("topProductsChart").getContext("2d");
+        if (topProductsChart) topProductsChart.destroy();
+        if (!products.length) {
+            ctx.font = "14px Poppins"; ctx.fillText("No top products", 50, 50); return;
+        }
+        const names = products.map(p => p.productName);
+        const qty = products.map(p => p.quantitySold);
+        topProductsChart = new Chart(ctx, {
+            type: "bar",
+            data: { labels: names, datasets: [{ data: qty, backgroundColor: "#10b981" }] },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    }
+
+    function renderMonthlySalesChart(monthly) {
+        const ctx = document.getElementById("monthlyChart").getContext("2d");
+        if (monthlyChart) monthlyChart.destroy();
+
+        // 🧠 Handle no data gracefully
+        if (!monthly || monthly.length === 0) {
+            ctx.font = "14px Poppins";
+            ctx.fillText("No monthly sales data available", 50, 50);
+            return;
+        }
+
+        // 🔹 Prepare data
+        const labels = monthly.map(m => m.month || "—");
+        const totals = monthly.map(m => m.total || 0);
+
+        // 🎨 Create gradient for the area under the line
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, "rgba(37,99,235,0.35)");
+        gradient.addColorStop(1, "rgba(37,99,235,0.05)");
+
+        // 🧾 Chart configuration
+        monthlyChart = new Chart(ctx, {
+            type: "line",
+            data: {
+                labels,
+                datasets: [{
+                    label: "Sales (₹)",
+                    data: totals,
+                    borderColor: "#2563eb",
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4, // Smooth curve
+                    pointBackgroundColor: "#2563eb",
+                    pointBorderColor: "#fff",
+                    pointHoverRadius: 6,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: "#475569",
+                            font: { family: "Poppins", size: 12 }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: "#f1f5f9" },
+                        ticks: {
+                            color: "#475569",
+                            font: { family: "Poppins", size: 12 },
+                            callback: (value) => "₹" + value.toLocaleString("en-IN")
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: "#334155",
+                            font: { family: "Poppins", size: 13 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: "#1e293b",
+                        titleColor: "#fff",
+                        bodyColor: "#fff",
+                        callbacks: {
+                            label: ctx => `Sales: ₹${ctx.parsed.y.toLocaleString("en-IN")}`
+                        }
+                    }
+                },
+                elements: {
+                    line: { tension: 0.4 },
+                    point: { radius: 4 }
+                }
+            }
+        });
+    }
+
+
+    function renderExpenseChart(sales, expenses) {
+        const ctx = document.getElementById("expenseChart").getContext("2d");
+        if (expenseChart) expenseChart.destroy();
+        expenseChart = new Chart(ctx, {
+            type: "doughnut",
+            data: {
+                labels: ["Sales", "Expenses"],
+                datasets: [{ data: [sales, expenses], backgroundColor: ["#2563eb", "#ef4444"] }]
+            },
+            options: {
+                plugins: { legend: { position: "bottom" } },
+                cutout: "70%"
+            }
+        });
+    }
+
+    function renderCustomerChart(customers) {
+        const ctx = document.getElementById("customerChart").getContext("2d");
+        if (customerChart) customerChart.destroy();
+        if (!customers.length) { ctx.font = "14px Poppins"; ctx.fillText("No data", 50, 50); return; }
+        const names = customers.map(c => c.name);
+        const totals = customers.map(c => c.totalSpent);
+        customerChart = new Chart(ctx, {
+            type: "pie",
+            data: { labels: names, datasets: [{ data: totals, backgroundColor: ["#3b82f6","#10b981","#f59e0b","#ef4444","#8b5cf6"] }] },
+            options: { plugins: { legend: { position: "bottom" } } }
+        });
+    }
+
+    function renderRecentOrders(orders) {
+        const tbody = $("#recentOrdersBody");
+        tbody.empty();
+        if (!orders.length) {
+            tbody.html('<tr><td colspan="4" class="text-center text-muted">No orders today</td></tr>');
+            return;
+        }
+        orders.slice(0, 10).forEach((o, i) => {
+            tbody.append(`<tr><td>${i + 1}</td><td>${o.customerName || "—"}</td>
+                <td>${new Date(o.orderDate).toLocaleString()}</td><td>₹${(o.totalAmount || 0).toFixed(2)}</td></tr>`);
+        });
+    }
+        function randomGrowth() {
+        const r = () => (Math.random() * 10 + 5).toFixed(1);
+        $("#weeklySales").text(`+${r()}%`);
+        $("#weeklyOrders").text(`+${r()}%`);
+        $("#weeklyExpense").text(`-${(Math.random() * 5).toFixed(1)}%`);
+        $("#profitMargin").text(`+${(Math.random() * 20 + 10).toFixed(1)}%`);
+    }
+
+    $(document).ready(() => {
+        loadSummary();
+        randomGrowth();
+        setInterval(randomGrowth, 15000); // update every 15s
+    });
+
+    $(document).ready(loadSummary);
+</script>

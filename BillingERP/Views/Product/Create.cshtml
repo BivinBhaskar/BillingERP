@@ -1,0 +1,196 @@
+﻿@model BillingERP.Application.DTOs.ProductDto
+
+@{
+    ViewBag.Title = "Add Product";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid px-4 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark mb-0">
+            <i class="fa-solid fa-box-open text-primary me-2"></i>Add Product
+        </h2>
+        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill shadow-sm px-4">
+            <i class="fa fa-arrow-left me-2"></i>Back to List
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-lg rounded-4">
+        <div class="card-header bg-dark text-white rounded-top-4">
+            <h5 class="mb-0 fw-semibold">
+                <i class="fa fa-plus me-2"></i>New Product Details
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post" class="needs-validation" novalidate id="productForm">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label fw-semibold">Product Name</label>
+                        <input asp-for="Name" class="form-control form-control-lg" required />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Category" class="form-label fw-semibold">Category</label>
+                        <select asp-for="Category" asp-items="ViewBag.Categories" class="form-select form-select-lg" required>
+                            <option value="">-- Select Category --</option>
+                        </select>
+                        <span asp-validation-for="Category" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Gender" class="form-label fw-semibold">Gender</label>
+                        <select asp-for="Gender" asp-items="ViewBag.Genders" class="form-select form-select-lg" required>
+                            <option value="">-- Select Gender --</option>
+                        </select>
+                        <span asp-validation-for="Gender" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Color" class="form-label fw-semibold">Color</label>
+                        <input asp-for="Color" class="form-control form-control-lg" />
+                        <span asp-validation-for="Color" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SKU" class="form-label fw-semibold">SKU</label>
+                        <input asp-for="SKU" class="form-control form-control-lg" required />
+                        <span asp-validation-for="SKU" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Brand" class="form-label fw-semibold">Brand</label>
+                        <input asp-for="Brand" class="form-control form-control-lg" />
+                        <span asp-validation-for="Brand" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label fw-semibold">Price</label>
+                        <input asp-for="Price" type="number" step="0.01" class="form-control form-control-lg" required />
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PurchasePrice" class="form-label fw-semibold">Purchase Price</label>
+                        <input asp-for="PurchasePrice" type="number" step="0.01" class="form-control form-control-lg" />
+                        <span asp-validation-for="PurchasePrice" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Quantity" class="form-label fw-semibold">Quantity</label>
+                        <input asp-for="Quantity" type="number" class="form-control form-control-lg" />
+                        <span asp-validation-for="Quantity" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="ReorderLevel" class="form-label fw-semibold">Reorder Level</label>
+                        <input asp-for="ReorderLevel" type="number" class="form-control form-control-lg" />
+                        <span asp-validation-for="ReorderLevel" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label fw-semibold">Status</label>
+                        <select asp-for="Status" asp-items="ViewBag.Statuses" class="form-select form-select-lg" required>
+                            <option value="">-- Select Status --</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label asp-for="Description" class="form-label fw-semibold">Description</label>
+                        <textarea asp-for="Description" rows="3" class="form-control form-control-lg"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                </div>
+
+                <!-- VARIANTS -->
+                <div class="mt-5">
+                    <div class="d-flex justify-content-between mb-3">
+                        <h5 class="fw-bold">Product Variants</h5>
+                        <button type="button" class="btn btn-success" id="addVariantBtn">Add Variant</button>
+                    </div>
+
+                    <div id="variantsContainer"></div>
+
+                    <div id="noVariantsMessage" class="text-muted text-center py-3">
+                        No variants added yet.
+                    </div>
+                </div>
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-primary px-5">Save</button>
+                    <a asp-action="Index" class="btn btn-secondary px-4">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        let variantIndex = 0;
+
+        const sizes = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                    ((IEnumerable<SelectListItem>)ViewBag.Sizes)
+                            .Select(x => new { value = x.Value, text = x.Text })
+            ));
+
+    function addVariant() {
+        const container = document.getElementById('variantsContainer');
+        document.getElementById('noVariantsMessage').style.display = 'none';
+
+            const html = `
+                <div class="border p-3 mb-3" data-index="${variantIndex}">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label>Size</label>
+                            <select name="Variants[${variantIndex}].Size" class="form-select" required>
+                                <option value="">-- Select Size --</option>
+                                ${sizes.map(s => `<option value="${s.value}">${s.text}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label>Quantity</label>
+                            <input type="number" name="Variants[${variantIndex}].Quantity" class="form-control" min="0" required />
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="button" class="btn btn-danger w-100" onclick="removeVariant(${variantIndex})">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', html);
+            variantIndex++;
+        }
+
+        function removeVariant(index) {
+            const row = document.querySelector(`[data-index="${index}"]`);
+            if (row) row.remove();
+
+            if (document.getElementById('variantsContainer').children.length === 0) {
+                document.getElementById('noVariantsMessage').style.display = 'block';
+            }
+        }
+
+        document.getElementById('addVariantBtn').addEventListener('click', addVariant);
+        window.addEventListener('DOMContentLoaded', addVariant);
+    </script>
+
+}

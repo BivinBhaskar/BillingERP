@@ -1,0 +1,299 @@
+﻿@model BillingERP.Application.DTOs.OrderDto
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using BillingERP.Domain.Enums
+
+@{
+    ViewData["Title"] = "Create Order";
+    var customers = ViewBag.Customers as List<BillingERP.Application.DTOs.CustomerDto>;
+    var products = ViewBag.Products as List<BillingERP.Application.DTOs.ProductDto>;
+    var sizes = ViewBag.Sizes as List<SelectListItem>;
+}
+
+<style>
+    body {
+        background-color: #f8f9fc;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .card {
+        border-radius: 16px;
+        border: none;
+    }
+
+    h3 {
+        font-weight: 700;
+        color: #1e3a8a;
+    }
+
+    .form-label {
+        color: #333;
+        font-weight: 600;
+    }
+
+    .btn-primary {
+        background-color: #1e3a8a;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #142c69;
+        }
+
+    .btn-success {
+        background-color: #198754;
+        border: none;
+    }
+
+        .btn-success:hover {
+            background-color: #0f6848;
+        }
+
+    .table {
+        background-color: #fff;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .table th {
+            background-color: #f0f3fa;
+            color: #333;
+            font-weight: 600;
+            text-transform: uppercase;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+    .total-summary {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #0d47a1;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="card shadow-lg p-4">
+        <h3 class="mb-4"><i class="fa fa-shopping-cart me-2 text-primary"></i>Create Order</h3>
+
+        <form asp-action="Create" method="post" id="orderForm">
+            <input type="hidden" id="ItemsJson" name="ItemsJson" />
+
+            <!-- CUSTOMER -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">Customer</label>
+                    <select asp-for="CustomerID" class="form-select shadow-sm" required>
+                        <option value="">-- Select Customer --</option>
+                        @foreach (var c in customers)
+                        {
+                            <option value="@c.CustomerId">@c.CustomerName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Payment Mode</label>
+                    <select asp-for="PaymentMode" class="form-select shadow-sm">
+                        <option>Cash</option>
+                        <option>UPI</option>
+                        <option>Card</option>
+                        <option>Credit</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Order Date</label>
+                    <input asp-for="OrderDate" type="date" class="form-control shadow-sm"
+                           value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- ORDER ITEMS -->
+            <h5 class="mb-3 fw-semibold text-dark">
+                <i class="fa fa-box-open me-2 text-primary"></i>Order Items
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle" id="orderTable">
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th>Product</th>
+                            <th>Size *</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Discount</th>
+                            <th>Tax</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <button type="button" id="addRow" class="btn btn-primary btn-sm mb-3 shadow-sm">
+                <i class="fa fa-plus"></i> Add Item
+            </button>
+
+            <!-- TOTAL -->
+            <div class="text-end mt-4">
+                <label class="fw-bold me-2">Grand Total:</label>
+                <input asp-for="TotalAmount" id="totalAmount"
+                       class="form-control d-inline-block w-auto text-end fw-bold bg-light total-summary"
+                       readonly />
+            </div>
+
+            <!-- REMARKS -->
+            <div class="mt-4">
+                <label class="form-label">Remarks</label>
+                <textarea asp-for="Remarks" class="form-control shadow-sm" rows="2"></textarea>
+            </div>
+
+            <div class="mt-4 text-end">
+                <button type="submit" class="btn btn-success px-4 me-2 shadow-sm">
+                    <i class="fa fa-save me-1"></i> Save Order
+                </button>
+                <a asp-action="Index" class="btn btn-secondary px-4 shadow-sm">
+                    <i class="fa fa-arrow-left me-1"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+
+                           const sizes = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                    Enum.GetValues(typeof(ProductSize))
+                            .Cast<ProductSize>()
+                            .Select(e => new { value = (int)e, text = e.ToString().TrimStart('_') })
+            ));
+
+
+        const products = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(products));
+         
+
+    document.getElementById("addRow").addEventListener("click", () => {
+        const row = `
+        <tr>
+            <td>
+                <select class="form-select product" required>
+                    <option value="">Select Product</option>
+                        ${products.map(p => {
+        const variants = p.Variants || [];
+        const sizeDetails = variants.map(v => {
+            const sizeObj = sizes.find(s => s.value == v.Size);
+            const sizeName = sizeObj ? sizeObj.text : v.Size;
+            return `${sizeName}:${v.Quantity}`;
+        }).join(", ");
+
+            
+
+
+            
+            const totalStock = variants.reduce((sum, v) => sum + v.Quantity, 0);
+
+            const label = totalStock > 0
+                ? `(${sizeDetails}) [Total: ${totalStock}]`
+                : `(Out of Stock)`;
+
+            return `<option value="${p.ProductID}" data-price="${p.Price}">
+                        ${p.Name} ${label}
+                    </option>`;
+        }).join("")}
+
+                </select>
+            </td>
+
+                <td>
+                    <select class="form-select size" required>
+                        <option value="">Select Size</option>
+                        ${sizes.map(s => `<option value="${s.text}">${s.text}</option>`).join("")}
+                    </select>
+                </td>
+
+                <td><input type="number" class="form-control qty text-end" value="1" min="1"></td>
+                <td><input type="number" class="form-control price text-end" value="0"></td>
+                <td><input type="number" class="form-control discount text-end" value="0"></td>
+                <td><input type="number" class="form-control tax text-end" value="0"></td>
+                <td><input type="number" class="form-control total text-end bg-light" readonly></td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-danger btn-sm remove">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </td>
+            </tr>`;
+            document.querySelector("#orderTable tbody").insertAdjacentHTML("beforeend", row);
+        });
+
+        // Auto-fill price when product is selected
+        document.querySelector("#orderTable").addEventListener("change", e => {
+            if (e.target.classList.contains("product")) {
+                const opt = e.target.selectedOptions[0];
+                const price = parseFloat(opt.dataset.price || 0);
+                const row = e.target.closest("tr");
+
+                row.querySelector(".price").value = price.toFixed(2);
+                calcTotal();
+            }
+        });
+
+        function calcTotal() {
+            let total = 0;
+            document.querySelectorAll("#orderTable tbody tr").forEach(r => {
+                const q = +r.querySelector(".qty").value || 0;
+                const p = +r.querySelector(".price").value || 0;
+                const d = +r.querySelector(".discount").value || 0;
+                const t = +r.querySelector(".tax").value || 0;
+                const sum = (q * p) - d + t;
+                r.querySelector(".total").value = sum.toFixed(2);
+                total += sum;
+            });
+            document.getElementById("totalAmount").value = total.toFixed(2);
+        }
+
+        document.querySelector("#orderTable").addEventListener("input", calcTotal);
+
+        document.querySelector("#orderTable").addEventListener("click", e => {
+            if (e.target.closest(".remove")) {
+                e.target.closest("tr").remove();
+                calcTotal();
+            }
+        });
+
+        orderForm.addEventListener("submit", e => {
+            e.preventDefault();
+            const items = [];
+            let valid = true;
+
+            document.querySelectorAll("#orderTable tbody tr").forEach(r => {
+                const pid = +r.querySelector(".product").value;
+                const size = r.querySelector(".size").value;
+
+                if (pid) {
+                    if (!size) valid = false;
+
+                    items.push({
+                        ProductID: pid,
+                        Size: size,
+                        Quantity: +r.querySelector(".qty").value,
+                        UnitPrice: +r.querySelector(".price").value,
+                        Discount: +r.querySelector(".discount").value,
+                        Tax: +r.querySelector(".tax").value,
+                        Total: +r.querySelector(".total").value
+                    });
+                }
+            });
+
+            if (!items.length || !valid) {
+                Swal.fire("Size is mandatory for all items!");
+                return;
+            }
+
+            ItemsJson.value = JSON.stringify(items);
+            e.target.submit();
+        });
+    </script>
+}

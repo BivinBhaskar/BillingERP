@@ -1,0 +1,654 @@
+﻿@model BillingERP.Application.DTOs.ExpenseDto
+
+@{
+    ViewData["Title"] = "Add Purchase Expense";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+
+
+<div class="container mt-4">
+    <h3 class="mb-4 fw-bold">@ViewData["Title"]</h3>
+
+    <form asp-action="Create" method="post" id="expenseForm">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4 position-relative">
+                <label class="fw-semibold mb-1">Vendor</label>
+
+                <input type="text"
+                       id="vendorInput"
+                       class="form-control"
+                       placeholder="Type vendor name..." />
+
+                <input type="hidden" asp-for="VendorID" id="vendorID" />
+
+                <div id="vendorList"
+                     class="list-group position-absolute w-100"
+                     style="z-index: 2000; display:none;"></div>
+            </div>
+
+
+
+            <div class="col-md-4">
+                <label class="fw-semibold mb-1">Date</label>
+                <input asp-for="Date" type="date" class="form-control" value="@Model.Date.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="fw-semibold mb-1">Payment Type</label>
+                <select asp-for="PaymentType" class="form-select">
+                    <option>Cash</option>
+                    <option>Card</option>
+                    <option>Bank Transfer</option>
+                    <option>UPI</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="col-md-12">
+                <label class="fw-semibold mb-1">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+
+        <input type="hidden" asp-for="Amount" id="Amount" />
+
+        <div class="row g-3 mb-3">
+
+            <div class="col-md-6">
+                <label class="fw-semibold mb-1">Payer Name</label>
+                <input asp-for="PayerName" class="form-control" />
+                <span asp-validation-for="PayerName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label class="fw-semibold mb-1">Payment Status</label>
+                <select asp-for="PaymentStatus" class="form-select">
+                    <option value="">-- Select Status --</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Failed">Failed</option>
+                </select>
+            </div>
+
+        </div>
+
+
+
+ 
+        <div class="card card-modern mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center bg-white">
+                <h6 class="fw-semibold m-0">Purchased Items</h6>
+                <button type="button" class="btn btn-primary btn-sm" id="addRowBtn">
+                    <i class="fa fa-plus"></i> Add Row
+                </button>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm table-modern" id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th style="width:25%;">Item / Product name</th>
+                                <th>Size</th>
+                                <th>Stock</th>
+                                <th>Qty</th>
+                                <th>Retail Price</th>
+                                <th>Price/unit</th>
+                                <th>Margin</th>
+                                <th>Tax</th>
+                                <th>Discount</th>
+                                <th>Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+
+
+                        <tbody id="itemsBody">
+                            <tr>
+                                <td class="position-relative">
+                                    <input class="form-control productName" autocomplete="off" />
+                                    <div class="autocomplete-list bg-white border rounded shadow-sm position-absolute w-100"
+                                         style="display:none; max-height:200px; overflow-y:auto; z-index:10;"></div>
+                                </td>
+
+                                <td>
+                                    <select class="form-select size"></select>
+                                </td>
+
+                                <td><input class="form-control stock" type="number" disabled /></td>
+                                <td><input class="form-control qty" type="number" value="0" /></td>
+                                <td><input class="form-control retailPrice" type="number" step="0.01" value="0.00" /></td>
+                                <td><input class="form-control purchasePrice" type="number" step="0.01" value="0.00" /></td>
+                                <td><input class="form-control marginCell" type="number" step="0.01" value="0.00" readonly /></td>
+                                <td><input class="form-control tax" type="number" step="0.01" value="0.00" /></td>
+                                <td><input class="form-control discount" type="number" step="0.01" value="0.00" /></td>
+                                <td class="text-end totalCell fw-bold">₹ 0.00</td>
+                                <td><button type="button" class="btn btn-sm btn-danger removeRow">x</button></td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-end mt-3 gap-4">
+                    <div class="col-md-4">
+                        <label class="fw-semibold mb-1">Other Expense Type</label>
+                        <select asp-for="OtherExpenseNote" class="form-select">
+                            <option value="">-- Select Type --</option>
+                            <option>Delivery Charge</option>
+                            <option>Packing Charge</option>
+                            <option>Transport Charge</option>   
+                            <option>Labour Charge</option>
+                            <option>Service Charge</option>
+                            <option>Maintenance</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="fw-semibold mb-1">Other Expense Description (optional)</label>
+                        <input type="text" id="OtherExpenseDescription"
+                               class="form-control" placeholder="Courier, Loading, etc." />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label class="fw-semibold mb-1">Other Expense Amount</label>
+                        <input asp-for="OtherExpenseAmount" type="number" step="0.01"
+                               class="form-control" value="0" id="otherExpenses" />
+                    </div>
+
+
+                    <div>
+                        <div class="small text-muted">Subtotal</div>
+                        <div class="fw-bold fs-5" id="subtotal">₹ 0.00</div>
+                    </div>
+
+                    <div>
+                        <div class="small text-muted">Grand Total</div>
+                        <div class="fw-bold fs-5 text-primary" id="grandTotal">₹ 0.00</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <input type="hidden" name="ItemsJson" id="ItemsJson" />
+
+
+        <div class="d-flex justify-content-end gap-2 mb-4">
+            <button class="btn btn-primary px-4" type="submit">Save Expense</button>
+            <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+    </form>
+
+
+    <div class="modal fade" id="addVendorModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Vendor</h5>
+                    <button type="button" class="btn-close bg-light" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div id="vendorError" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Vendor Name</label>
+                        <input type="text" class="form-control" id="vendorName" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" class="form-control" id="vendorPhone" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="vendorEmail" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" id="vendorAddress" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" id="saveVendorBtn">Save Vendor</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendor Not Found Confirmation -->
+    <div class="modal fade" id="vendorNotFoundModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Vendor Not Found</h5>
+                </div>
+
+                <div class="modal-body">
+                    <p>The vendor does not exist. Create new vendor?</p>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" id="createVendorNow">Create Vendor</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- SUCCESS TOAST -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999">
+        <div id="vendorSuccessToast" class="toast align-items-center text-bg-success border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-bold">
+                    Vendor saved successfully!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                        data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+<script>
+    const API_URL = "https://localhost:7293";
+    let productVariantMap = new Map();
+
+    // ---------------- PRODUCT SEARCH ----------------
+    document.addEventListener("input", async function (e) {
+        if (!e.target.classList.contains("productName")) return;
+
+        const input = e.target;
+        const keyword = input.value.trim();
+        const listDiv = input.parentElement.querySelector(".autocomplete-list");
+
+        if (keyword.length < 1) {
+            listDiv.style.display = "none";
+            return;
+        }
+
+        const res = await fetch(`${API_URL}/api/product/search?q=${keyword}`);
+        const products = await res.json();
+
+        if (!products.length) {
+            listDiv.innerHTML = `<div class="p-2 text-muted">No products found</div>`;
+            listDiv.style.display = "block";
+            return;
+        }
+
+        let html = "";
+        products.forEach(p => {
+            productVariantMap.set(p.name, p.variants || []);
+            html += `
+                <div class="p-2 border-bottom autocomplete-item"
+                    data-id="${p.id}"
+                    data-name="${p.name}"
+                    data-price="${p.price}"
+                    data-purchase="${p.purchasePrice}">
+                    ${p.name}
+                </div>`;
+        });
+
+        listDiv.innerHTML = html;
+        listDiv.style.display = "block";
+    });
+
+    // ---------------- SELECT PRODUCT ----------------
+    document.addEventListener("click", function (e) {
+        if (!e.target.classList.contains("autocomplete-item")) return;
+
+        const item = e.target;
+        const row = item.closest("tr");
+
+        const name = item.dataset.name;
+        const productId = item.dataset.id;
+        const retail = item.dataset.price;
+        const purchase = item.dataset.purchase;
+
+        row.querySelector(".productName").value = name;
+        row.dataset.productId = productId;
+        row.querySelector(".retailPrice").value = retail;
+        row.querySelector(".purchasePrice").value = purchase;
+
+        const sizeSelect = row.querySelector(".size");
+        const stockInput = row.querySelector(".stock");
+
+        const variants = productVariantMap.get(name) || [];
+
+        sizeSelect.innerHTML = "";
+
+        variants.forEach(v => {
+            const opt = document.createElement("option");
+            opt.value = v.size;
+            opt.textContent = v.size;
+            opt.dataset.stock = v.quantity;
+            sizeSelect.appendChild(opt);
+        });
+
+        if (variants.length > 0) {
+            stockInput.value = variants[0].quantity;
+        } else {
+            stockInput.value = 0;
+        }
+
+        item.parentElement.style.display = "none";
+    });
+
+    // ---------------- SIZE CHANGE ----------------
+    document.addEventListener("change", function(e) {
+        if (!e.target.classList.contains("size")) return;
+
+        const row = e.target.closest("tr");
+        const selected = e.target.selectedOptions[0];
+        const stock = selected.dataset.stock || 0;
+
+        row.querySelector(".stock").value = stock;
+    });
+
+
+    /* ------------------ ROW ADD / REMOVE (NO CHANGE) ------------------ */
+
+    document.addEventListener("click", function (e) {
+
+        if (e.target.matches('#addRowBtn')) {
+
+            const tbody = document.querySelector('#itemsTable tbody');
+            const tr = document.createElement('tr');
+
+               tr.innerHTML = `
+        <td class="position-relative">
+            <input class="form-control productName" autocomplete="off" />
+            <div class="autocomplete-list bg-white border rounded shadow-sm position-absolute w-100"
+                style="display:none; max-height:200px; overflow-y:auto; z-index:10;"></div>
+        </td>
+
+        <td>
+            <select class="form-select size">
+                @foreach (var size in Enum.GetValues(typeof(BillingERP.Domain.Enums.ProductSize)))
+                {
+                        <option value="@size">@size.ToString().TrimStart('_')</option>
+                }
+            </select>
+        </td>
+
+        <td><input class="form-control stock" type="number" disabled /></td>
+        <td><input class="form-control qty" type="number" value="0" /></td>
+        <td><input class="form-control retailPrice" type="number" step="0.01" value="0.00" /></td>
+        <td><input class="form-control purchasePrice" type="number" step="0.01" value="0.00" /></td>
+        <td><input class="form-control marginCell" type="number" step="0.01" value="0.00" readonly /></td>
+        <td><input class="form-control tax" type="number" step="0.01" value="0.00" /></td>
+        <td><input class="form-control discount" type="number" step="0.01" value="0.00" /></td>
+        <td class="text-end totalCell fw-bold">₹ 0.00</td>
+        <td><button class="btn btn-sm btn-danger removeRow">x</button></td>
+    `;
+
+            tbody.appendChild(tr);
+        }
+
+        if (e.target.matches('.removeRow')) {
+            e.target.closest('tr').remove();
+            recalcAll();
+        }
+    });
+
+    /* ---------------------- CALCULATION (NO CHANGE) ---------------------- */
+
+    document.addEventListener("input", function (e) {
+        if (
+            e.target.classList.contains("qty") ||
+            e.target.classList.contains("purchasePrice") ||
+            e.target.classList.contains("tax") ||
+            e.target.classList.contains("discount")
+        ) {
+            recalcAll();
+        }
+    });
+
+    function parseNumber(v) { return Number(v || 0); }
+    function formatINR(v) { return '₹ ' + Number(v).toFixed(2); }
+
+    function recalcRow(row) {
+        const qty = parseNumber(row.querySelector('.qty').value);
+        const purchasePrice = parseNumber(row.querySelector('.purchasePrice').value);
+        const retailPrice = parseNumber(row.querySelector('.retailPrice').value);
+        const tax = parseNumber(row.querySelector('.tax').value);
+        const discount = parseNumber(row.querySelector('.discount').value);
+
+        const margin = retailPrice - (purchasePrice + tax);
+        row.querySelector('.marginCell').value = margin.toFixed(2);
+
+        const total = (qty * purchasePrice) + tax - discount;
+        row.querySelector('.totalCell').textContent = formatINR(total);
+
+        return total;
+    }
+
+    document.getElementById("otherExpenses").addEventListener("input", recalcAll);
+
+    function recalcAll() {
+        let subtotal = 0;
+
+        document.querySelectorAll('#itemsTable tbody tr').forEach(row => {
+            subtotal += recalcRow(row);
+        });
+
+        const otherExp = parseNumber(document.getElementById('otherExpenses').value);
+
+        document.getElementById('subtotal').textContent = formatINR(subtotal);
+
+        const finalTotal = subtotal + otherExp;
+        document.getElementById('grandTotal').textContent = formatINR(finalTotal);
+
+        document.getElementById("Amount").value = finalTotal;
+    }
+
+
+    /* ---------------- SAVE ITEMS JSON (NO CHANGE) ---------------- */
+
+     document.getElementById('expenseForm').addEventListener('submit', function () {
+
+        const rows = document.querySelectorAll('#itemsTable tbody tr');
+        const items = [];
+
+        rows.forEach(row => {
+            const name = row.querySelector('.productName').value.trim();
+            if (!name) return;
+
+            const qty = Number(row.querySelector('.qty').value || 0);
+            const purchasePrice = Number(row.querySelector('.purchasePrice').value || 0);
+            const retailPrice = Number(row.querySelector('.retailPrice').value || 0);
+            const tax = Number(row.querySelector('.tax').value || 0);
+            const discount = Number(row.querySelector('.discount').value || 0);
+            const size = row.querySelector('.size')?.value || "Unknown";
+
+            const total = (qty * purchasePrice) + tax - discount;
+
+            items.push({
+                stockID: 0,
+                productID: Number(row.dataset.productId || 0),
+                productName: name,
+                size: size,
+                quantity: qty,
+                purchasePrice: purchasePrice,
+                retailPrice: retailPrice,
+                tax: tax,
+                discount: discount,
+                total: Number(total.toFixed(2))
+            });
+        });
+
+        document.getElementById('ItemsJson').value = JSON.stringify(items);
+    });
+       /* -------------------- VENDOR AUTOCOMPLETE (UPDATED) -------------------- */
+
+    // Convert ViewBag → JSON
+    const vendors = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                        ((List<SelectListItem>)ViewBag.Vendors).Select(v => new { value = v.Value, text = v.Text })
+        ));
+
+    const vendorInput = document.getElementById("vendorInput");
+    const vendorID = document.getElementById("vendorID");
+    const vendorList = document.getElementById("vendorList");
+
+    // Reset vendor selection state
+    vendorInput.dataset.selected = "0";
+
+    // Show autocomplete list
+    vendorInput.addEventListener("input", function () {
+
+        vendorInput.dataset.selected = "0";  // User typing → not selected
+        const text = vendorInput.value.toLowerCase();
+        vendorList.innerHTML = "";
+
+        if (text.length === 0) {
+            vendorList.style.display = "none";
+            return;
+        }
+
+        const matches = vendors.filter(v => v.text.toLowerCase().includes(text));
+
+        if (matches.length === 0) {
+            vendorList.style.display = "none";
+            return;
+        }
+
+        matches.forEach(v => {
+            const item = document.createElement("div");
+            item.role = "button";
+            item.className = "list-group-item list-group-item-action";
+            item.textContent = v.text;
+
+            // IMPORTANT: use onmousedown to run BEFORE blur
+            item.onmousedown = (event) => {
+                event.preventDefault();
+
+                vendorInput.value = v.text;
+                vendorID.value = v.value;
+
+                vendorInput.dataset.selected = "1"; // Mark vendor selected
+
+                vendorList.style.display = "none";
+            };
+
+            vendorList.appendChild(item);
+        });
+
+        vendorList.style.display = "block";
+    });
+
+    // On blur, show popup ONLY if vendor not selected
+    vendorInput.addEventListener("blur", () => {
+        setTimeout(() => {
+
+            // If vendor was selected → do NOT show popup
+            if (vendorInput.dataset.selected === "1") return;
+
+            const typed = vendorInput.value.trim().toLowerCase();
+            if (!typed) return;
+
+            const match = vendors.find(v => v.text.toLowerCase() === typed);
+
+            if (!match) {
+                new bootstrap.Modal(document.getElementById("vendorNotFoundModal")).show();
+            } else {
+                vendorID.value = match.value;
+            }
+
+        }, 150);
+    });
+
+    // Fill popup vendor name
+    document.getElementById("createVendorNow").addEventListener("click", function () {
+
+        bootstrap.Modal.getInstance(document.getElementById("vendorNotFoundModal")).hide();
+
+        const modal = new bootstrap.Modal(document.getElementById("addVendorModal"));
+        modal.show();
+
+        document.getElementById("vendorName").value = vendorInput.value;
+    });
+
+        /* -------------------- SAVE NEW VENDOR (API CONNECTED) -------------------- */
+
+       document.getElementById("saveVendorBtn").addEventListener("click", async function () {
+
+        const name = document.getElementById("vendorName").value.trim();
+        const phone = document.getElementById("vendorPhone").value.trim();
+        const email = document.getElementById("vendorEmail").value.trim();
+        const address = document.getElementById("vendorAddress").value.trim();
+
+        if (!name) {
+            document.getElementById("vendorError").textContent = "Vendor name is required.";
+            return;
+        }
+
+        const vendorData = {
+            vendorID: 0,
+            vendorName: name,
+            phone: phone,
+            email: email,
+            address: address
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/api/vendor`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(vendorData)
+            });
+
+            if (!response.ok) {
+                document.getElementById("vendorError").textContent = "Failed to save vendor.";
+                return;
+            }
+
+            const saved = await response.json();
+
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById("addVendorModal")).hide();
+
+            // Auto-fill vendor name + ID
+            vendorInput.value = saved.vendorName;
+            vendorID.value = saved.vendorID;
+            vendorInput.dataset.selected = "1";
+
+            // Update autocomplete list
+            vendors.push({ value: saved.vendorID, text: saved.vendorName });
+
+            // Clear modal inputs
+            document.getElementById("vendorName").value = "";
+            document.getElementById("vendorPhone").value = "";
+            document.getElementById("vendorEmail").value = "";
+            document.getElementById("vendorAddress").value = "";
+            document.getElementById("vendorError").textContent = "";
+
+              // SHOW SUCCESS TOAST
+             const toastElement = document.getElementById("vendorSuccessToast");
+             const toast = new bootstrap.Toast(toastElement, { delay: 5000 }); // 5 seconds
+             toast.show();
+
+        } catch (err) {
+            console.error(err);
+            document.getElementById("vendorError").textContent = "Error saving vendor.";
+        }
+    });
+
+
+
+
+
+</script>
+

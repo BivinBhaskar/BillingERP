@@ -1,0 +1,190 @@
+﻿@model BillingERP.Application.DTOs.InvoiceDto
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Invoice - @Model.InvoiceNo</title>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .invoice-container {
+            background: #fff;
+            margin: 40px auto;
+            padding: 30px 50px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header-right {
+            text-align: right;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            font-size: 15px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        thead th {
+            background-color: #f1f3f6;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .total-section {
+            text-align: right;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .no-print {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+            .no-print button {
+                background-color: #1e3a8a;
+                border: none;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+        @@media print {
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="invoice-container">
+
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <img src="~/Image/POKY LOGO.png" style="width:120px;" />
+            </div>
+
+            <div class="header-right">
+                <strong>Poky Store Pvt Ltd</strong><br />
+                Angamaly, Kerala – 680308<br />
+                📞 +91 7994237901<br />
+                ✉️ pokyonline@gmail.com
+            </div>
+        </div>
+
+        <!-- Customer + Invoice Info -->
+        <div style="display:flex; justify-content:space-between;">
+            <div>
+                <h4>Bill To:</h4>
+                <p>
+                    <strong>@Model.CustomerName</strong>
+                </p>
+            </div>
+
+            <div style="text-align:right;">
+                <h4>Invoice Details:</h4>
+                <p>
+                    Invoice No: <strong>@Model.InvoiceNo</strong><br />
+                    Date: @Model.InvoiceDate.ToString("dd-MMM-yyyy hh:mm tt")<br />
+                    Payment Mode: @Model.PaymentMode
+                </p>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Size</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Discount</th>
+                    <th>Tax</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int count = 1;
+                    foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@count</td>
+                            <td>@item.ProductName</td>
+                            <td>@item.Size</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.UnitPrice.ToString("N2")</td>
+                            <td>@item.Discount.ToString("N2")</td>
+                            <td>@item.Tax.ToString("N2")</td>
+                            <td>@item.Total.ToString("N2")</td>
+                        </tr>
+                        count++;
+                    }
+                }
+            </tbody>
+
+        </table>
+
+        <!-- Grand Total -->
+        <div class="total-section">
+            Grand Total: ₹@Model.GrandTotal.ToString("N2")
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Thank you for choosing <strong>Poky Store</strong>!<br />This is a computer-generated invoice.</p>
+        </div>
+
+        <!-- Buttons -->
+        <div class="no-print">
+            <button onclick="window.print()">🖨 Print Invoice</button>
+            <a href="/Order/Index" style="margin-left:10px;">⬅ Back to Orders</a>
+        </div>
+
+    </div>
+
+</body>
+</html>
