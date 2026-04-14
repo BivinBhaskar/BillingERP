@@ -39,7 +39,7 @@ namespace BillingERP.Presentation.API.Controllers
                     o.OrderID,
                     o.OrderDate,
                     o.TotalAmount,
-                    CustomerName = o.Customer.CustomerName ?? "—"
+                    CustomerName = o.CustomerName ?? "—"
                 })
                 .ToList();
 
@@ -63,8 +63,8 @@ namespace BillingERP.Presentation.API.Controllers
 
             // 🔹 Top 5 Customers
             var topCustomers = orders
-                .Where(o => !string.IsNullOrEmpty(o.Customer.CustomerName))
-                .GroupBy(o => o.Customer.CustomerName)
+                .Where(o => !string.IsNullOrEmpty(o.CustomerName))
+                .GroupBy(o => o.CustomerName)
                 .Select(g => new
                 {
                     Name = g.Key,

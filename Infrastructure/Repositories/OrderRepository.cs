@@ -33,45 +33,109 @@ namespace BillingERP.Infrastructure.Repositories
                 .FirstOrDefaultAsync(o => o.OrderID == id);
         }
 
+        //public async Task<Order> CreateAsync(Order order)
+        //{
+        //    using var transaction = await _ctx.Database.BeginTransactionAsync();
+
+        //    try
+        //    {
+        //        order.OrderNo ??= $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}";
+        //        if (order.OrderDate == default) order.OrderDate = DateTime.UtcNow;
+        //        order.Status ??= "Invoiced";
+
+        //        _ctx.Orders.Add(order);
+        //        await _ctx.SaveChangesAsync();
+
+        //        foreach (var item in order.Items)
+        //        {
+        //            var variant = await _ctx.ProductVariants.FirstOrDefaultAsync(v =>
+        //                v.ProductID == item.ProductID &&
+        //                v.Size == item.Size);
+
+        //            if (variant == null)
+        //                throw new Exception("Variant not found");
+
+        //            if (variant.Quantity < item.Quantity)
+        //                throw new Exception("Insufficient stock");
+
+        //            variant.Quantity -= item.Quantity;
+        //        }
+
+        //        await _ctx.SaveChangesAsync();
+        //        await transaction.CommitAsync();
+
+        //        return order;
+        //    }
+        //    catch
+        //    {
+        //        await transaction.RollbackAsync();
+        //        throw;
+        //    }
+        //}
+
+
         public async Task<Order> CreateAsync(Order order)
         {
-            using var transaction = await _ctx.Database.BeginTransactionAsync();
+            var strategy = _ctx.Database.CreateExecutionStrategy();
 
-            try
+            return await strategy.ExecuteAsync(async () =>
             {
-                order.OrderNo ??= $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                order.OrderDate = DateTime.UtcNow;
-                order.Status ??= "Invoiced";
+                await using var transaction = await _ctx.Database.BeginTransactionAsync();
 
-                _ctx.Orders.Add(order);
-                await _ctx.SaveChangesAsync();
-
-                foreach (var item in order.Items)
+                try
                 {
-                    var variant = await _ctx.ProductVariants.FirstOrDefaultAsync(v =>
-                        v.ProductID == item.ProductID &&
-                        v.Size == item.Size);
+                    foreach (var item in order.Items)
+                    {
+                        item.Order = order;
+                    }
 
-                    if (variant == null)
-                        throw new Exception("Variant not found");
+                    order.OrderNo ??= $"ORD-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
+                    if (order.OrderDate == default) order.OrderDate = DateTime.UtcNow;
+                    order.Status ??= "Invoiced";
 
-                    if (variant.Quantity < item.Quantity)
-                        throw new Exception("Insufficient stock");
+                    _ctx.Orders.Add(order);
+                    await _ctx.SaveChangesAsync();
+                    var productIds = order.Items.Select(i => i.ProductID).ToList();
 
-                    variant.Quantity -= item.Quantity;
+                    var variants = await _ctx.ProductVariants
+                        .Where(v => productIds.Contains(v.ProductID))
+                        .ToListAsync();
+
+                    foreach (var item in order.Items)
+                    {
+                        var variant = variants.FirstOrDefault(v =>
+                            v.ProductID == item.ProductID &&
+                            v.Size == item.Size);
+
+                        Console.WriteLine($"DEBUG: ProductID={item.ProductID}, Size={(int)item.Size}");
+
+                        if (variant == null)
+                            throw new Exception("Variant not found");
+
+                        if (variant.Quantity < item.Quantity)
+                            throw new Exception("Insufficient stock");
+
+                        variant.Quantity -= item.Quantity;
+                    }
+
+                    //foreach (var item in order.Items)
+                    //{
+                    //    Console.WriteLine($"DEBUG => ProductID: {item.ProductID}, Size: {item.Size}");
+                    //}
+
+                    await _ctx.SaveChangesAsync();
+                    await transaction.CommitAsync();
+
+                    return order;
                 }
-
-                await _ctx.SaveChangesAsync();
-                await transaction.CommitAsync();
-
-                return order;
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
+                catch
+                {
+                    await transaction.RollbackAsync();
+                    throw;
+                }
+            });
         }
+
 
         public async Task<bool> DeleteAsync(int id)
         {
@@ -103,8 +167,9 @@ namespace BillingERP.Infrastructure.Repositories
         public async Task<Invoice> GenerateInvoiceAsync(int orderId)
         {
             var order = await _ctx.Orders
-                .Include(o => o.Items)
                 .Include(o => o.Customer)
+                .Include(o => o.Items)
+                .ThenInclude(i => i.Product)
                 .FirstAsync(o => o.OrderID == orderId);
 
             var grandTotal = order.Items.Sum(i =>
@@ -134,7 +199,10 @@ namespace BillingERP.Infrastructure.Repositories
         {
             return await _ctx.Invoices
                 .Include(i => i.Order)
-                .ThenInclude(o => o.Customer)
+                    .ThenInclude(o => o.Customer)
+                .Include(i => i.Order)
+                    .ThenInclude(o => o.Items)
+                        .ThenInclude(oi => oi.Product)
                 .FirstOrDefaultAsync(i => i.OrderID == orderId);
         }
 

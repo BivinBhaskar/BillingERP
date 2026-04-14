@@ -123,12 +123,12 @@
                                         </a>
 
                                     </li>
-                                    }
                                 }
-                                else
-                                {
+                            }
+                            else
+                            {
                                 <li><span class="dropdown-item text-muted">No customers found</span></li>
-                                }
+                            }
                     </div>
 
                     <li><hr class="dropdown-divider" /></li>
@@ -272,193 +272,199 @@
     </div>
 </div>
 
-    @section Scripts {
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
 
-    const products = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(products));
+            const products = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(products));
 
-    document.getElementById("addRow").addEventListener("click", () => {
+            document.getElementById("addRow").addEventListener("click", () => {
 
-        let productOptions = `<option value="">Select Product</option>`;
+                let productOptions = `<option value="">Select Product</option>`;
 
-        products.forEach(p => {
-            const variants = p.Variants || [];
+                products.forEach(p => {
+                    const variants = p.Variants || [];
 
-            const sizeDetails = variants.map(v => {
-                return `${v.Size}:${v.Quantity}`;
-            }).join(", ");
+                    const sizeDetails = variants.map(v => {
+                        return `${v.Size}:${v.Quantity}`;
+                    }).join(", ");
 
-            const totalStock = variants.reduce((sum, v) => sum + v.Quantity, 0);
+                    const totalStock = variants.reduce((sum, v) => sum + v.Quantity, 0);
 
-            const label = totalStock > 0
-                ? `(${sizeDetails}) [Total: ${totalStock}]`
-                : `(Out of Stock)`;
+                    const label = totalStock > 0
+                        ? `(${sizeDetails}) [Total: ${totalStock}]`
+                        : `(Out of Stock)`;
 
-            productOptions += `<option value="${p.ProductID}" data-price="${p.Price}">
-                                ${p.Name} ${label}
-                               </option>`;
-        });
+                    productOptions += `<option value="${p.ProductID}" data-price="${p.Price}">
+                                        ${p.Name} ${label}
+                                       </option>`;
+                });
 
-        const row = `
-        <tr>
-            <td>
-                <select class="form-select product" required>
-                    ${productOptions}
-                </select>
-            </td>
+                const row = `
+                <tr>
+                    <td>
+                        <select class="form-select product" required>
+                            ${productOptions}
+                        </select>
+                    </td>
 
-            <td>
-                <select class="form-select size" required>
-                    <option value="">Select Size</option>
-                </select>
-            </td>
+                    <td>
+                        <select class="form-select size" required>
+                            <option value="">Select Size</option>
+                        </select>
+                    </td>
 
-            <td><input type="number" class="form-control qty text-end" value="1" min="1"></td>
-            <td><input type="number" class="form-control price text-end" value="0"></td>
-            <td><input type="number" class="form-control discount text-end" value="0"></td>
-            <td><input type="number" class="form-control tax text-end" value="0"></td>
-            <td><input type="number" class="form-control total text-end bg-light" readonly></td>
-            <td class="text-center">
-                <button type="button" class="btn btn-danger btn-sm remove">
-                    <i class="fa fa-times"></i>
-                </button>
-            </td>
-        </tr>`;
+                    <td><input type="number" class="form-control qty text-end" value="1" min="1"></td>
+                    <td><input type="number" class="form-control price text-end" value="0"></td>
+                    <td><input type="number" class="form-control discount text-end" value="0"></td>
+                    <td><input type="number" class="form-control tax text-end" value="0"></td>
+                    <td><input type="number" class="form-control total text-end bg-light" readonly></td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm remove">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </td>
+                </tr>`;
 
-        document.querySelector("#orderTable tbody").insertAdjacentHTML("beforeend", row);
-    });
-
-    function calcTotal() {
-        let total = 0;
-        document.querySelectorAll("#orderTable tbody tr").forEach(r => {
-            const q = +r.querySelector(".qty").value || 0;
-            const p = +r.querySelector(".price").value || 0;
-            const d = +r.querySelector(".discount").value || 0;
-            const t = +r.querySelector(".tax").value || 0;
-            const sum = (q * p) - d + t;
-            r.querySelector(".total").value = sum.toFixed(2);
-            total += sum;
-        });
-        document.getElementById("totalAmount").value = total.toFixed(2);
-    }
-
-    document.querySelector("#orderTable").addEventListener("change", e => {
-        if (e.target.classList.contains("product")) {
-            const opt = e.target.selectedOptions[0];
-            const row = e.target.closest("tr");
-
-            const price = parseFloat(opt.dataset.price || 0);
-            row.querySelector(".price").value = price.toFixed(2);
-
-            const sizeSelect = row.querySelector(".size");
-            sizeSelect.innerHTML = `<option value="">Select Size</option>`;
-
-            const product = products.find(p => p.ProductID == opt.value);
-            const variants = product?.Variants || [];
-
-            variants.forEach(v => {
-                const option = document.createElement("option");
-                option.value = v.Size; // ENUM STRING
-                option.textContent = `${v.Size} (Stock: ${v.Quantity})`;
-                option.dataset.stock = v.Quantity;
-                sizeSelect.appendChild(option);
+                document.querySelector("#orderTable tbody").insertAdjacentHTML("beforeend", row);
             });
 
-            calcTotal();
-        }
-    });
-
-    document.querySelector("#orderTable").addEventListener("input", e => {
-        if (["qty", "price", "discount", "tax"].some(cls => e.target.classList.contains(cls))) {
-            calcTotal();
-        }
-
-        if (e.target.classList.contains("qty")) {
-            const row = e.target.closest("tr");
-            const sizeOpt = row.querySelector(".size")?.selectedOptions[0];
-            if (!sizeOpt) return;
-
-            const stock = parseInt(sizeOpt.dataset.stock || 0);
-            const qty = parseInt(e.target.value || 0);
-
-            if (qty > stock) {
-                Swal.fire({
-                    icon: "warning",
-                    title: "Insufficient Stock",
-                    text: `Only ${stock} units available`
+            function calcTotal() {
+                let total = 0;
+                document.querySelectorAll("#orderTable tbody tr").forEach(r => {
+                    const q = +r.querySelector(".qty").value || 0;
+                    const p = +r.querySelector(".price").value || 0;
+                    const d = +r.querySelector(".discount").value || 0;
+                    const t = +r.querySelector(".tax").value || 0;
+                    const sum = (q * p) - d + t;
+                    r.querySelector(".total").value = sum.toFixed(2);
+                    total += sum;
                 });
-                e.target.value = stock;
+                document.getElementById("totalAmount").value = total.toFixed(2);
             }
-        }
-    });
 
-            // Customer select handler
-        document.addEventListener("click", function (e) {
-            if (e.target.classList.contains("customer-option")) {
-                e.preventDefault();
+            document.querySelector("#orderTable").addEventListener("change", e => {
+                if (e.target.classList.contains("product")) {
+                    const opt = e.target.selectedOptions[0];
+                    const row = e.target.closest("tr");
 
-                const id = e.target.dataset.id;
-                const text = e.target.textContent.trim();
+                    const price = parseFloat(opt.dataset.price || 0);
+                    row.querySelector(".price").value = price.toFixed(2);
 
-                document.getElementById("CustomerID").value = id;
-                document.getElementById("selectedCustomerText").textContent = text;
-            }
-        });
+                    const sizeSelect = row.querySelector(".size");
+                    sizeSelect.innerHTML = `<option value="">Select Size</option>`;
 
-                function filterCustomers() {
-            const val = document.getElementById("customerSearchBox").value.toLowerCase();
-            document.querySelectorAll(".customer-option").forEach(a => {
-                a.style.display = a.textContent.toLowerCase().includes(val) ? "block" : "none";
+                    const product = products.find(p => p.ProductID == opt.value);
+                    const variants = product?.Variants || [];
+
+                    variants.forEach(v => {
+                        const option = document.createElement("option");
+                        option.value = v.Size; // ENUM STRING
+                        option.textContent = `${v.Size} (Stock: ${v.Quantity})`;
+                        option.dataset.stock = v.Quantity;
+                        sizeSelect.appendChild(option);
+                    });
+
+                    calcTotal();
+                }
             });
-        }
 
+            document.querySelector("#orderTable").addEventListener("input", e => {
+                if (["qty", "price", "discount", "tax"].some(cls => e.target.classList.contains(cls))) {
+                    calcTotal();
+                }
 
-    document.querySelector("#orderTable").addEventListener("click", e => {
-        if (e.target.closest(".remove")) {
-            e.target.closest("tr").remove();
-            calcTotal();
-        }
-    });
+                if (e.target.classList.contains("qty")) {
+                    const row = e.target.closest("tr");
+                    const sizeOpt = row.querySelector(".size")?.selectedOptions[0];
+                    if (!sizeOpt) return;
 
-    orderForm.addEventListener("submit", e => {
-        e.preventDefault();
-        const items = [];
-        let valid = true;
+                    const stock = parseInt(sizeOpt.dataset.stock || 0);
+                    const qty = parseInt(e.target.value || 0);
 
-        document.querySelectorAll("#orderTable tbody tr").forEach(r => {
-            const pid = +r.querySelector(".product").value || 0;
-            const sizeOpt = r.querySelector(".size").selectedOptions[0];
+                    if (qty > stock) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Insufficient Stock",
+                            text: `Only ${stock} units available`
+                        });
+                        e.target.value = stock;
+                    }
+                }
+            });
 
-            if (pid) {
-                if (!sizeOpt) valid = false;
+                    // Customer select handler
+                document.addEventListener("click", function (e) {
+                    if (e.target.classList.contains("customer-option")) {
+                        e.preventDefault();
 
-                items.push({
-                    ProductID: pid,
-                    Size: sizeOpt.value,   // ENUM STRING
-                    Quantity: +r.querySelector(".qty").value || 0,
-                    UnitPrice: +r.querySelector(".price").value || 0,
-                    Discount: +r.querySelector(".discount").value || 0,
-                    Tax: +r.querySelector(".tax").value || 0,
-                    Total: +r.querySelector(".total").value || 0
+                        const id = e.target.dataset.id;
+                        const text = e.target.textContent.trim();
+
+                        document.getElementById("CustomerID").value = id;
+                        document.getElementById("selectedCustomerText").textContent = text;
+                    }
                 });
-            }
+
+                        function filterCustomers() {
+                    const val = document.getElementById("customerSearchBox").value.toLowerCase();
+                    document.querySelectorAll(".customer-option").forEach(a => {
+                        a.style.display = a.textContent.toLowerCase().includes(val) ? "block" : "none";
+                    });
+                }
+
+
+            document.querySelector("#orderTable").addEventListener("click", e => {
+                if (e.target.closest(".remove")) {
+                    e.target.closest("tr").remove();
+                    calcTotal();
+                }
+            });
+
+                orderForm.addEventListener("submit", e => {
+                    e.preventDefault();
+
+                    const customerId = document.getElementById("CustomerID").value;
+                    if (!customerId || customerId == "0") {
+                        Swal.fire("Please select customer");
+                        return;
+                    }
+
+                    const items = [];
+                    let valid = true;
+
+                    document.querySelectorAll("#orderTable tbody tr").forEach(r => {
+                        const pid = parseInt(r.querySelector(".product").value || 0);
+                        const sizeOpt = r.querySelector(".size").selectedOptions[0];
+
+                        if (pid) {
+                            if (!sizeOpt) valid = false;
+
+                            items.push({
+                                ProductID: pid,
+                                Size: sizeOpt.value.toString(),
+                                Quantity: parseFloat(r.querySelector(".qty").value || 0),
+                                UnitPrice: parseFloat(r.querySelector(".price").value || 0),
+                                Discount: parseFloat(r.querySelector(".discount").value || 0),
+                                Tax: parseFloat(r.querySelector(".tax").value || 0),
+                                Total: parseFloat(r.querySelector(".total").value || 0)
+                            });
+                        }
+                    });
+
+                    if (!items.length || !valid) {
+                        Swal.fire("Size is mandatory for all items!");
+                        return;
+                    }
+
+                    ItemsJson.value = JSON.stringify(items);
+                    e.target.submit();
+                });
         });
-
-        if (!items.length || !valid) {
-            Swal.fire("Size is mandatory for all items!");
-            return;
-        }
-
-        ItemsJson.value = JSON.stringify(items);
-        e.target.submit();
-    });
-
-});
-</script>
+    </script>
 }
 
 
-    
+

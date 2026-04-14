@@ -1,9 +1,5 @@
-﻿
-using BillingERP.Domain.Entities;
+﻿using BillingERP.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System.Collections.Generic;
-using System.Reflection.Emit;
 
 namespace BillingERP.Infrastructure.Persistence
 {
@@ -26,7 +22,7 @@ namespace BillingERP.Infrastructure.Persistence
         public DbSet<Payment> Payment { get; set; } = null!;
         public DbSet<Stock> Stock { get; set; } = null!;
         public DbSet<ProductConversion> ProductConversion { get; set; } = null!;
-        public DbSet<ProductVariant> ProductVariants { get; set; }
+        public DbSet<ProductVariant> ProductVariants { get; set; } = null!;
 
         // ===============================
         // Accounting DbSets
@@ -38,11 +34,6 @@ namespace BillingERP.Infrastructure.Persistence
         public DbSet<Voucher> Vouchers { get; set; } = null!;
         public DbSet<JournalEntry> JournalEntries { get; set; } = null!;
         public DbSet<JournalLine> JournalLines { get; set; } = null!;
-
-
-
-
-
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -56,6 +47,12 @@ namespace BillingERP.Infrastructure.Persistence
             modelBuilder.Entity<Product>()
          .Property(p => p.Category)
          .HasConversion<int>();
+
+            modelBuilder.Entity<Order>()
+                .HasMany(o => o.Items)
+                .WithOne(i => i.Order)
+                .HasForeignKey(i => i.OrderID)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Product>()
                 .Property(p => p.Gender)

@@ -32,6 +32,13 @@ namespace BillingERP.Application.Services
         public async Task<OrderDto> CreateAsync(OrderDto dto)
         {
             var entity = _mapper.Map<Order>(dto);
+
+            // 🔥 IMPORTANT: link items to order
+            foreach (var item in entity.Items)
+            {
+                item.Order = entity;
+            }
+
             var created = await _repository.CreateAsync(entity);
             return _mapper.Map<OrderDto>(created);
         }
@@ -44,23 +51,8 @@ namespace BillingERP.Application.Services
 
         public Task<bool> DeleteAsync(int id)
             => _repository.DeleteAsync(id);
-
-        //public Task<Invoice> GenerateInvoiceAsync(int orderId)
-        //    => _repository.GenerateInvoiceAsync(orderId);
-
-        //public Task<Invoice?> GetInvoiceByOrderIdAsync(int orderId)
-        //    => _repository.GetInvoiceByOrderIdAsync(orderId);
-
         public Task<decimal> GetTodaysSalesAsync()
             => _repository.GetTodaysSalesAsync();
-
-
-        //public Task<Invoice> CreateQuickInvoiceAsync(
-        //    int customerId,
-        //    string? paymentMode,
-        //    string? remarks,
-        //    List<OrderItem> items)
-        //    => _repository.CreateQuickInvoiceAsync(customerId, paymentMode, remarks, items);
         public async Task<InvoiceDto> GenerateInvoiceAsync(int orderId)
         {
             var invoice = await _repository.GenerateInvoiceAsync(orderId);

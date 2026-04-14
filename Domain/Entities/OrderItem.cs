@@ -32,7 +32,7 @@ namespace BillingERP.Domain.Entities
 
         public virtual Product? Product { get; set; }
         public virtual Order? Order { get; set; }
-        public ProductSize? Size { get; set; }
+        public ProductSize Size { get; set; }
 
     }
 }

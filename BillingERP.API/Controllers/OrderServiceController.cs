@@ -1,11 +1,9 @@
-﻿using BillingERP.API.Hubs;
+﻿using AutoMapper;
+using BillingERP.API.Hubs;
+using BillingERP.Application.DTOs;
+using BillingERP.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
-using AutoMapper;
-using BillingERP.Application.Interfaces;
-using BillingERP.Application.DTOs;
-using Microsoft.AspNetCore.Mvc;
-using BillingERP.Domain.Entities;
 
 namespace BillingERP.Presentation.API.Controllers
 {
@@ -25,73 +23,6 @@ namespace BillingERP.Presentation.API.Controllers
             _mapper = mapper;
         }
 
-        // 🔹 Get all orders
-        //[HttpGet]
-        //public async Task<IActionResult> GetAll()
-        //{
-        //    var orders = await _svc.GetAllAsync();
-        //    var result = orders.Select(o => new OrderDto
-        //    {
-        //        OrderID = o.OrderID,
-        //        OrderNo = o.OrderNo!,
-        //        CustomerID = o.CustomerID,
-        //        CustomerName = o.Customer?.CustomerName,
-        //        PaymentMode = o.PaymentMode,
-        //        TotalAmount = o.TotalAmount,
-        //        Remarks = o.Remarks,
-        //        Status = o.Status ?? "Pending",
-        //        IsConverted = o.IsConverted,
-        //        OrderDate = o.OrderDate,
-        //        Items = o.Items.Select(i => new OrderItemDto
-        //        {
-        //            ProductID = i.ProductID,
-        //            ProductName = i.Product?.Name,
-        //            Quantity = i.Quantity,
-        //            UnitPrice = i.UnitPrice,
-        //            Discount = i.Discount,
-        //            Tax = i.Tax,
-        //            Total = i.Total
-        //        }).ToList()
-        //    });
-        //    return Ok(result);
-        //}
-
-        //// 🔹 Get single order
-        //[HttpGet("{id:int}")]
-        //public async Task<IActionResult> Get(int id)
-        //{
-        //    var order = await _svc.GetByIdAsync(id);
-        //    if (order == null)
-        //        return NotFound();
-
-        //    var dto = new OrderDto
-        //    {
-        //        OrderID = order.OrderID,
-        //        OrderNo = order.OrderNo!,
-        //        CustomerID = order.CustomerID,
-        //        CustomerName = order.Customer?.CustomerName,
-        //        PaymentMode = order.PaymentMode,
-        //        TotalAmount = order.TotalAmount,
-        //        Remarks = order.Remarks,
-        //        Status = order.Status ?? "Pending",
-        //        IsConverted = order.IsConverted,
-        //        OrderDate = order.OrderDate,
-        //        Items = order.Items.Select(i => new OrderItemDto
-        //        {
-        //            ProductID = i.ProductID,
-        //            ProductName = i.Product?.Name,
-        //            Quantity = i.Quantity,
-        //            UnitPrice = i.UnitPrice,
-        //            Discount = i.Discount,
-        //            Tax = i.Tax,
-        //            Total = i.Total
-        //        }).ToList()
-        //    };
-        //    return Ok(dto);
-        //}
-
-
-
         [HttpGet]
         public async Task<ActionResult<IEnumerable<OrderDto>>> GetAll()
         {
@@ -109,82 +40,36 @@ namespace BillingERP.Presentation.API.Controllers
             return Ok(order);
         }
 
-
-
-
-
-        // 🔹 Create new order
-        // 🔹 Create new order
-        //[HttpPost]
-        //public async Task<IActionResult> Create([FromBody] OrderDto dto)
-        //{
-        //    if (dto == null || dto.Items == null || !dto.Items.Any())
-        //        return BadRequest(new { message = "Order must have at least one item." });
-
-        //    // Map DTO → Entity
-        //    var order = _mapper.Map<Order>(dto);
-
-        //    // Call service to create order and update stock
-        //    var created = await _svc.CreateAsync(order);
-
-        //    // 🔔 Push real-time dashboard update
-        //    await _svc.TriggerDashboardUpdateAsync();
-        //    await _hub.Clients.All.SendAsync("DashboardUpdated", new
-        //    {
-        //        type = "order",
-        //        message = $"🧾 New Order Created: {created.OrderNo}",
-        //        total = created.TotalAmount
-        //    });
-
-        //    // Return minimal info
-        //    return Ok(new
-        //    {
-        //        success = true,
-        //        created.OrderID,
-        //        created.OrderNo,
-        //        created.TotalAmount
-        //    });
-        //}
-
-
-
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] OrderDto dto)
         {
-            if (dto == null || !dto.Items.Any())
-                return BadRequest(new { message = "Order must have at least one item." });
-
-            var order = new Order
+            try
             {
-                CustomerID = dto.CustomerID,
-                PaymentMode = dto.PaymentMode,
-                TotalAmount = dto.TotalAmount,
-                Remarks = dto.Remarks,
-                Status = dto.Status ?? "Pending",
-                IsOnline = dto.IsOnline,
-                Items = dto.Items.Select(i => new OrderItem
+                if (dto == null || dto.Items == null || !dto.Items.Any())
+                    return BadRequest(new { message = "Order must have at least one item." });
+
+                var created = await _svc.CreateAsync(dto);
+
+                await _svc.TriggerDashboardUpdateAsync();
+
+                await _hub.Clients.All.SendAsync("DashboardUpdated", new
                 {
-                    ProductID = i.ProductID,
-                    Size = i.Size,   // 🔥 REQUIRED
-                    Quantity = i.Quantity,
-                    UnitPrice = i.UnitPrice,
-                    Discount = i.Discount,
-                    Tax = i.Tax,
-                    Total = i.Total
-                }).ToList()
-            };
+                    type = "order",
+                    message = $"🧾 New Order Created: {created.OrderNo}",
+                    total = created.TotalAmount
+                });
 
-            var created = await _svc.CreateAsync(dto);
-
-            await _svc.TriggerDashboardUpdateAsync();
-            await _hub.Clients.All.SendAsync("DashboardUpdated", new
+                return Ok(new { success = true, created.OrderID, created.OrderNo });
+            }
+            catch (Exception ex)
             {
-                type = "order",
-                message = $"🧾 New Order Created: {created.OrderNo}",
-                total = created.TotalAmount
-            });
-
-            return Ok(new { success = true, created.OrderID, created.OrderNo });
+                return BadRequest(new
+                {
+                    success = false,
+                    error = ex.Message,
+                    stack = ex.InnerException?.Message
+                });
+            }
         }
 
         // 🔹 Delete order
@@ -239,45 +124,6 @@ namespace BillingERP.Presentation.API.Controllers
 
         }
 
-        // ✅ Quick Invoice (used for quick billing)
-        //[HttpPost("quick")]
-        //public async Task<IActionResult> CreateQuickInvoice([FromBody] QuickInvoiceRequest request)
-        //{
-        //    if (request == null || request.Items == null || !request.Items.Any())
-        //        return BadRequest(new { success = false, message = "Invalid invoice data." });
-
-        //    var orderItems = request.Items.Select(i => new OrderItem
-        //    {
-        //        ProductID = i.ProductID,
-        //        Size = i.Size,   // 🔥 REQUIRED
-        //        Quantity = i.Quantity,
-        //        UnitPrice = i.UnitPrice,
-        //        Discount = i.Discount,
-        //        Tax = i.Tax,
-        //        Total = i.Total
-        //    }).ToList();
-
-
-        //    var invoice = await _svc.CreateQuickInvoiceAsync(
-        //        request.CustomerID,
-        //        request.PaymentMode,
-        //        request.Remarks,
-        //        orderItems
-        //    );
-
-        //    // 🔔 Live update for dashboard
-        //    await _svc.TriggerDashboardUpdateAsync();
-        //    await _hub.Clients.All.SendAsync("DashboardUpdated", new
-        //    {
-        //        type = "quick-invoice",
-        //        message = $"💨 Quick Invoice Created: {invoice.InvoiceNo}",
-        //        total = invoice.GrandTotal
-        //    });
-
-        //    return Ok(new { success = true, invoice.InvoiceNo, invoice.OrderID });
-        //}
-
-        // ✅ Dashboard summary API
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboardSummary()
         {

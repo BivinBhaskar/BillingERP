@@ -24,25 +24,6 @@ namespace BillingERP.Domain.Enums
         Unisex = 3
     }
 
-    //public enum ProductSize
-    //{
-    //    S = 1,
-    //    M = 2,
-    //    L = 3,
-    //    XL = 4,
-    //    XXL = 5,
-    //    _28 = 6,
-    //    _30 = 7,
-    //    _32 = 8,
-    //    _34 = 9,
-    //    _36 = 10,
-    //    _38 = 11,
-    //    _40 = 12,
-    //    _42 = 13
-    //}
-
-
-
     public enum ProductSize
     {
         Unknown = 0,   // ✅ ADD THIS

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using BillingERP.Domain.Entities;
+using BillingERP.Domain.Enums;
 
 namespace BillingERP.Controllers
 {
@@ -15,19 +16,25 @@ namespace BillingERP.Controllers
 
         public async Task<IActionResult> Index()
         {
+            var response = await Api().GetAsync("api/orders");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var err = await response.Content.ReadAsStringAsync();
+                throw new Exception("API ERROR: " + err);
+            }
+
             var jsonOptions = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true,
-                Converters = { new JsonStringEnumConverter() } // 🔥 FIX
+                Converters = { new JsonStringEnumConverter() }
             };
 
-            var orders = await Api().GetFromJsonAsync<IEnumerable<OrderDto>>(
-                "api/orders",
-                jsonOptions
-            );
+            var orders = await response.Content
+                .ReadFromJsonAsync<IEnumerable<OrderDto>>(jsonOptions)
+                ?? new List<OrderDto>();
 
-            // Filter orders where IsOnline is false
-            var offlineOrders = orders?.Where(o => o.IsOnline == false).ToList();
+            var offlineOrders = orders.Where(o => o.IsOnline == false).ToList();
 
             return View(offlineOrders);
         }
@@ -44,34 +51,52 @@ namespace BillingERP.Controllers
         public async Task<IActionResult> Create(OrderDto dto, string ItemsJson)
         {
             dto.Items = !string.IsNullOrEmpty(ItemsJson)
-                ? JsonSerializer.Deserialize<List<OrderItemDto>>(
-                    ItemsJson,
+                ? JsonSerializer.Deserialize<List<OrderItemDto>>(ItemsJson,
                     new JsonSerializerOptions
                     {
                         PropertyNameCaseInsensitive = true,
-                        Converters = { new JsonStringEnumConverter() } // 🔥 FIX
+                        Converters = { new JsonStringEnumConverter() }
                     }) ?? new()
                 : new();
 
-            if (!dto.Items.Any())
+            // 🔥 ensure size + decimal
+            foreach (var item in dto.Items)
             {
-                ModelState.AddModelError("", "Add at least one product.");
+                if (item.Size == null)
+                    item.Size = ProductSize.Unknown;
+
+                item.Quantity = Convert.ToDecimal(item.Quantity);
+            }
+
+            if (dto.CustomerID <= 0)
+            {
+                ModelState.AddModelError("", "Customer is required.");
                 await LoadDropdowns();
                 return View(dto);
             }
 
-            dto.TotalAmount = dto.Items.Sum(i => i.Total);
-            dto.OrderNo ??= $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}";
-            dto.IsOnline = false;
+            if (!dto.Items.Any())
+            {
+                ModelState.AddModelError("", "Order must have at least one item.");
+                await LoadDropdowns();
+                return View(dto);
+            }
 
             var response = await Api().PostAsJsonAsync("api/orders", dto);
+
             if (response.IsSuccessStatusCode)
                 return RedirectToAction(nameof(Index));
 
-            ModelState.AddModelError("", "Failed to create order.");
+            var error = await response.Content.ReadAsStringAsync();
+            ModelState.AddModelError("", error);
+
             await LoadDropdowns();
             return View(dto);
         }
+
+
+
+
 
         private async Task LoadDropdowns()
         {
